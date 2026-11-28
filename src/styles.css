@@ -551,3 +551,11 @@ footer .brand-mark .remarkable-mascot{width:27px;height:27px}
 .portfolio-transfer-percent button:hover:not(:disabled){border-color:var(--acid);background:#19251d;color:var(--acid)}
 .portfolio-transfer-percent button:disabled{opacity:.45;cursor:not-allowed}
 .portfolio-transfer-balance{font:9px 'DM Mono',monospace;color:#75818d;margin:4px 0 10px}
+
+/* Provider attribution in the footer */
+.footer-attributions{display:flex;align-items:center;justify-content:center;gap:14px 20px;flex-wrap:wrap;color:#68717d;font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.footer-attributions>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.footer-attributions a{color:#aab4bf;transition:color .2s}
+.footer-attributions a:hover{color:var(--acid)}
+.provider-logo{display:block;width:14px;height:14px;object-fit:contain;border-radius:3px;opacity:.85}
+@media(max-width:760px){.footer-attributions{flex:1 0 100%;justify-content:flex-start;gap:10px 16px}.footer-attributions>span{white-space:normal}}
