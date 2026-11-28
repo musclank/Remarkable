@@ -8,6 +8,7 @@ import './how-it-works.css';
 import './explorer-controls.css';
 import './portfolio.css';
 import './secret-token.css';
+import './frontend-design.css';
 import {loadMarketTokens} from './market.js';
 import LaunchModal from './LaunchModal.jsx';
 import SwapModal from './SwapModal.jsx';
