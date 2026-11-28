@@ -1,0 +1,122 @@
+/* REMARKABLE — frontend-design refinement
+   Direction: dark exchange terminal meets collectible onchain culture.
+   Preserve existing component behavior; refine hierarchy, spacing and touch ergonomics. */
+:root{
+  --rm-ink:#070b12;
+  --rm-panel:#0e151d;
+  --rm-panel-raised:#121c25;
+  --rm-line:rgba(201,222,236,.12);
+  --rm-muted:#8d9aa6;
+  --rm-acid:#b5ff6d;
+  --rm-cyan:#9de9ff;
+}
+::selection{background:#b5ff6d42;color:#f7fff0}
+:where(a,button,input,select,[tabindex]):focus-visible{
+  outline:2px solid var(--rm-acid);
+  outline-offset:3px;
+}
+.topbar{
+  border-bottom-color:rgba(181,255,109,.13);
+  background:linear-gradient(180deg,rgba(7,11,18,.92),rgba(7,11,18,.72));
+  backdrop-filter:blur(16px);
+}
+.hero{
+  position:relative;
+  isolation:isolate;
+  padding-top:clamp(62px,8vw,104px);
+  padding-bottom:clamp(58px,7vw,90px);
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:38px;top:12%;
+  width:1px;height:66%;
+  background:linear-gradient(transparent,#b5ff6d35,transparent);
+}
+.hero-copy>p{max-width:38ch;line-height:1.85}
+.hero h1{
+  max-width:10.5ch;
+  font-size:clamp(54px,7vw,92px);
+  line-height:.98;
+  letter-spacing:-.078em;
+}
+.hero h1 em{
+  display:inline-block;
+  margin-top:.08em;
+  font-family:Georgia,"Times New Roman",serif;
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:-.065em;
+}
+.hero-art{min-width:0}
+.hero-orb{
+  background:
+    radial-gradient(ellipse at 50% 50%,rgba(181,255,109,.09),transparent 48%),
+    radial-gradient(circle at 50% 50%,#142019 0,#101820 38%,#0a0f17 65%,transparent 72%);
+}
+.orbit-ring{border-color:#b5ff6d26}
+.orbit-ring.two{border-color:#9de9ff1a}
+.orb-core{box-shadow:0 0 90px #b5ff6d22,inset 0 0 30px #eaffc7a0}
+.art-caption{letter-spacing:.12em}
+.hero-stats{gap:clamp(15px,2.4vw,28px)}
+.hero-stats strong{font-variant-numeric:tabular-nums}
+.ticker{background:#090f15;border-color:rgba(181,255,109,.12)}
+.explore-section{padding-top:clamp(72px,8vw,112px)}
+.section-head h2{max-width:12ch}
+.market-tools{gap:10px}
+.tabs button{transition:background .18s,border-color .18s,color .18s}
+.tabs button:hover:not(.active){color:#e7edf1;background:#ffffff06}
+.search:focus-within{border-color:#b5ff6d75;box-shadow:0 0 0 3px #b5ff6d0b}
+.token-grid{gap:16px}
+.token-card{
+  position:relative;
+  background:linear-gradient(155deg,rgba(18,28,37,.96),rgba(9,14,21,.98) 72%);
+  border-color:rgba(201,222,236,.11);
+  border-radius:14px;
+  padding:clamp(17px,2vw,22px);
+}
+.token-card:before{
+  content:"";
+  position:absolute;inset:0 18% auto;height:1px;
+  background:linear-gradient(90deg,transparent,#b5ff6d22,transparent);
+  pointer-events:none;
+}
+.token-card:hover{
+  border-color:color-mix(in srgb,var(--token) 42%,transparent);
+  box-shadow:0 16px 40px #0004,0 0 0 1px color-mix(in srgb,var(--token) 8%,transparent);
+}
+.token-icon{border-radius:13px}
+.token-title h3{font-size:clamp(15px,1.4vw,18px);line-height:1.25}
+.token-desc{line-height:1.65}
+.card-foot{border-top-color:rgba(201,222,236,.1)}
+.card-arrow{transition:background .18s,color .18s,border-color .18s}
+.primary-cta{border-radius:9px;box-shadow:0 7px 24px #b5ff6d13}
+.primary-cta:hover{box-shadow:0 12px 34px #b5ff6d25}
+.launch-btn,.wallet-btn,.nav-swap{border-radius:9px}
+.modal{border-color:rgba(181,255,109,.2);box-shadow:0 24px 90px #0008}
+.modal-backdrop{background:rgba(2,5,9,.82)}
+.empty-state{line-height:1.75}
+@media(max-width:900px){
+  .hero:before{left:24px}
+  .hero h1{font-size:clamp(50px,7.5vw,76px)}
+}
+@media(max-width:640px){
+  .hero:before{display:none}
+  .hero{padding-top:44px;padding-bottom:30px}
+  .hero h1{max-width:11ch;font-size:clamp(50px,14.2vw,72px);line-height:.99}
+  .hero-copy>p{max-width:34ch}
+  .hero-actions{gap:18px;flex-wrap:wrap}
+  .hero-stats{gap:clamp(12px,4vw,20px);flex-wrap:wrap}
+  .hero-art{margin-top:12px}
+  .explore-section{padding-top:58px}
+  .section-head{gap:14px;align-items:flex-end}
+  .section-head h2{font-size:clamp(40px,11vw,49px)}
+  .token-grid{gap:11px}
+  .token-card{border-radius:13px}
+  .market-note{padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-orb,.orbit-ring,.orb-core,.token-card,.primary-cta,.card-arrow,.tabs button{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
