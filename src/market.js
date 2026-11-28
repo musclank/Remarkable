@@ -68,5 +68,5 @@ export async function loadMarketTokens(endpoint = '/api/clanker/trending', signa
   const payload = await response.json();
   const list = Array.isArray(payload) ? payload : payload.tokens || payload.data?.tokens || payload.data || payload.results || payload.pools;
   if (!Array.isArray(list) || !list.length) throw new Error('No live market token records received');
-  return {tokens:list.slice(0,20).map(normalizeMarketToken), live:true, source:payload.source || 'Clanker'};
+  return {tokens:list.slice(0,100).map(normalizeMarketToken), live:true, source:payload.source || 'Clanker'};
 }
