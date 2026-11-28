@@ -191,7 +191,7 @@ footer .brand-mark .remarkable-mascot{width:27px;height:27px}
 .launch-backdrop{z-index:120;align-items:center;padding:18px}
 .launch-modal{width:min(100%,620px);max-height:min(92vh,900px);overflow:auto;padding:30px;background:linear-gradient(145deg,#111923f5,#080d14f7);border:1px solid rgba(181,255,109,.2);box-shadow:0 30px 100px #000b,0 0 45px #b5ff6d0a}
 .launch-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;color:#84919d;font-size:9px;font-weight:800;letter-spacing:.15em}
-.launch-network{display:flex;align-items:center;gap:7px;color:#b5ff6d}
+.launch-network{display:flex;align-items:center;gap:7px;color:#b5ff6d}.launch-network-form{justify-content:center;margin:-5px 0 20px;font-size:9px;font-weight:800;letter-spacing:.15em}
 .launch-heading{display:flex;align-items:center;gap:15px;margin-bottom:22px}
 .launch-heading .modal-icon{width:48px;height:48px;flex:none;margin:0;border-radius:14px}
 .launch-heading .modal-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
