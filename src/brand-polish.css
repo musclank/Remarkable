@@ -1,10 +1,10 @@
-/* Refined REMARKABLE wordmark lockup */
+/* Clean REMARKABLE wordmark: no trailing dot or secondary tagline */
 .brand{
-  gap:13px;
+  gap:11px;
   font-family:Manrope,system-ui,sans-serif;
-  font-size:13px;
+  font-size:12px;
   font-weight:800;
-  letter-spacing:.17em;
+  letter-spacing:.10em;
   line-height:1;
   color:#f4f7f1;
   text-shadow:0 1px 18px rgba(181,255,109,.08);
@@ -14,37 +14,20 @@
   line-height:1.05;
   white-space:nowrap;
 }
-.brand > span:last-child::after{
-  content:"ONCHAIN CULTURE";
-  display:block;
-  margin-top:5px;
-  color:#7f8d99;
-  font:500 8px/1.1 "DM Mono",monospace;
-  letter-spacing:.22em;
-  text-shadow:none;
-}
-.brand-dot{
-  color:#b5ff6d;
-  text-shadow:0 0 12px rgba(181,255,109,.45);
-}
+.brand-dot{display:none}
 .brand-mark{
   flex:none;
-  border-radius:10px;
+  width:28px;
+  height:28px;
+  border-radius:9px;
   box-shadow:0 0 0 3px rgba(181,255,109,.035),inset 0 0 18px rgba(181,255,109,.12);
 }
-footer .brand{
-  font-size:12px;
-  letter-spacing:.16em;
-}
-footer .brand > span:last-child::after{
-  font-size:7px;
-  margin-top:4px;
-}
+footer .brand{font-size:11px;letter-spacing:.09em}
 @media(max-width:640px){
-  .brand{gap:10px;font-size:11px;letter-spacing:.15em}
-  .brand > span:last-child::after{font-size:7px;letter-spacing:.18em;margin-top:4px}
+  .brand{gap:9px;font-size:10px;letter-spacing:.08em}
+  .brand-mark{width:26px;height:26px}
 }
 @media(max-width:380px){
-  .topbar>.brand{font-size:10px;letter-spacing:.12em;gap:9px}
-  .brand > span:last-child::after{font-size:6px;letter-spacing:.16em}
+  .topbar>.brand{font-size:9px;letter-spacing:.06em;gap:8px}
+  .topbar>.brand .brand-mark{width:24px;height:24px}
 }
