@@ -216,10 +216,10 @@ export default function LaunchModal({onClose,privyConnect,onRegistered}){
 
   return <div className="modal-backdrop launch-backdrop" onClick={launching?undefined:onClose}><section className="modal launch-modal" role="dialog" aria-modal="true" aria-labelledby="launch-title" onClick={event=>event.stopPropagation()}>
     <button className="modal-close" onClick={onClose} aria-label="Close launch form" disabled={launching}><X size={18}/></button>
-    <div className="launch-topline"><span className="launch-step">{step==='edit'?'01 / TOKEN DETAILS':step==='review'?'02 / REVIEW':'03 / DEPLOYED'}</span><span className="launch-network"><span className="live-dot"/> BASE MAINNET · CLANKER V5</span></div>
+    {step!=='edit'&&<div className="launch-topline"><span className="launch-step">{step==='review'?'02 / REVIEW':'03 / DEPLOYED'}</span><span className="launch-network"><span className="live-dot"/> BASE MAINNET · CLANKER V5</span></div>}
     {step==='edit'?<>
-      <div className="launch-heading"><div className="modal-icon"><ImagePlus size={22}/></div><div><h3 id="launch-title">Make it <em>remarkable</em></h3><p>Create and deploy directly with the official Clanker SDK</p></div></div>
-      <form className="launch-form" onSubmit={review}>
+      <div className="launch-heading"><div className="modal-icon"><ImagePlus size={22}/></div><div><h3 id="launch-title">Make it <em>remarkable</em></h3><p>Create and deploy directly with the official Clanker SDK</p></div></div><div className="launch-network launch-network-form"><span className="live-dot"/> BASE MAINNET · CLANKER V5</div>
+      <form className="launch-form onSubmit={review}>
         <label className="launch-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseImage}/>{image?<img src={image} alt="Token logo preview"/>:<span className="launch-upload-placeholder"><ImagePlus size={22}/><strong>Upload token logo</strong><small>PNG, JPG, or WebP · max 2 MB</small></span>}<span className="upload-edit">{image?'Change image':'Choose image'}</span></label>
         {imageName&&<div className="launch-file-name">{imageName}</div>}
         <div className="launch-fields"><label><span>Token name</span><input value={name} onChange={e=>setName(e.target.value)} maxLength={50} placeholder="e.g. Remarkable" required/><small>{name.length}/50</small></label><label><span>Ticker</span><input value={symbol} onChange={e=>setSymbol(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''))} maxLength={25} placeholder="e.g. RMK" required/><small>{symbol.length}/25</small></label></div>
