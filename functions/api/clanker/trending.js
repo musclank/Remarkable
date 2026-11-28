@@ -55,7 +55,7 @@ const withRegisteredTokens = async (tokens, env) => {
   if (!env?.DB) return tokens;
   try {
     const { results = [] } = await env.DB.prepare(
-      "SELECT token_address AS address, name, symbol, image_uri, description, website, social_url AS social, tx_hash, created_at FROM token_registry WHERE chain_id = 8453 ORDER BY created_at DESC LIMIT 100"
+      "SELECT address, name, symbol, image_uri, description, website, social, tx_hash, created_at FROM token_registry WHERE chain_id = 8453 ORDER BY created_at DESC LIMIT 100"
     ).all();
     const registered = results.map(row => ({
       chain: "BASE", chainId: "base", type: "New", tokenAddress: row.address,
