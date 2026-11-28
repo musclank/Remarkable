@@ -8,7 +8,8 @@ const CHAINS = {
   BSC: "bsc", BNB: "bsc", "56": "bsc",
   SOLANA: "solana", ROBINHOOD: "robinhood", "ROBINHOOD CHAIN": "robinhood",
   ARB: "arbitrum", ARBITRUM: "arbitrum", "ARBITRUM ONE": "arbitrum", "42161": "arbitrum",
-  ETH: "ethereum", ETHEREUM: "ethereum", "1": "ethereum"
+  ETH: "ethereum", ETHEREUM: "ethereum", "1": "ethereum",
+  ELYSIUM: "elysium", "ELYSIUM CHAIN": "elysium"
 };
 
 export async function onRequest({ request }) {
