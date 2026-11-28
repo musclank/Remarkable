@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
+
 /* REMARKABLE — frontend-design refinement
    Direction: dark exchange terminal meets collectible onchain culture.
    Preserve existing component behavior; refine hierarchy, spacing and touch ergonomics. */
@@ -120,8 +122,6 @@
   .hero-orb,.orbit-ring,.orb-core,.token-card,.primary-cta,.card-arrow,.tabs button{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
-
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
 
 /* REMARKABLE — global typography system */
 :root{
