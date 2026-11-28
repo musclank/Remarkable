@@ -1,8 +1,8 @@
 import React,{useMemo,useState} from 'react';
-import {Activity,ArrowUpRight,RefreshCw,Search,TrendingUp,Flame} from 'lucide-react';
+import {Activity,ArrowUpRight,Search,TrendingUp,Flame} from 'lucide-react';
 import './radar.css';
 
-const metric=value=>{const raw=String(value??'').replace(/[$,]/g,'').trim();const match=raw.match(/^(-?\\d+(?:\\.\\d+)?)([KMB])?$/i);if(!match)return 0;return Number(match[1])*({K:1e3,M:1e6,B:1e9}[String(match[2]||'').toUpperCase()]||1)};
+const metric=value=>{const raw=String(value??'').replace(/[$,]/g,'').trim();const match=raw.match(/^(-?\d+(?:\.\d+)?)([KMB])?$/i);if(!match)return 0;return Number(match[1])*({K:1e3,M:1e6,B:1e9}[String(match[2]||'').toUpperCase()]||1)};
 const changeValue=value=>{const n=Number.parseFloat(String(value??'').replace('%',''));return Number.isFinite(n)?n:null};
 const imageFor=value=>{if(typeof value!=='string')return '';const v=value.trim();if(/^ipfs:\/\//i.test(v))return 'https://ipfs.io/ipfs/'+v.replace(/^ipfs:\/\/(?:ipfs\/)?/i,'');return /^https?:\/\//i.test(v)?v:''};
 const short=value=>{const n=metric(value);if(!n)return value||'—';if(n>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return '$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return '$'+(n/1e3).toFixed(1)+'K';return value||'—'};
