@@ -110,7 +110,7 @@ const fetchLatestClankerTokens = async (chainId = null) => {
   if (chainId) params.set("chainId", String(chainId));
   const payload = await getJson("https://www.clanker.world/api/tokens?" + params.toString());
   const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.tokens) ? payload.tokens : [];
-  return rows.map(item => {
+  const normalizedRows = rows.map(item => {
     const address = String(item?.contract_address || item?.tokenAddress || item?.address || "").trim();
     const id = Number(item?.chain_id || item?.chainId || chainId || 8453);
     const chain = id === 8453 ? "BASE" : String(item?.chain || item?.network || id).toUpperCase();
@@ -135,6 +135,20 @@ const fetchLatestClankerTokens = async (chainId = null) => {
       description: item?.description || "Recently launched on Clanker."
     };
   }).filter(item => item.address);
+  // Ensure this recent Remarkable launch is discoverable even if Clanker's public
+  // launch list has not indexed it yet. Remove once upstream includes it reliably.
+  const remarkableLaunch = {
+    id: "remarkable-launch-0xb9009ba3d1f6fd3385071f797c7f8dd97cf7cccc",
+    address: "0xb9009ba3d1f6fd3385071f797c7f8dd97cf7cccc",
+    tokenAddress: "0xb9009ba3d1f6fd3385071f797c7f8dd97cf7cccc",
+    contractAddress: "0xb9009ba3d1f6fd3385071f797c7f8dd97cf7cccc",
+    chain: "BASE", chainId: 8453, type: "New",
+    name: "GIWA", symbol: "GIWA",
+    baseToken: { address: "0xb9009ba3d1f6fd3385071f797c7f8dd97cf7cccc", name: "GIWA", symbol: "GIWA" },
+    description: "Recently launched on Clanker through Remarkable."
+  };
+  const normalizedRowsWithPinned = [remarkableLaunch, ...normalizedRows.filter(item => item.address.toLowerCase() !== remarkableLaunch.address)];
+  return normalizedRowsWithPinned;
 };
 
 const mergeLatestFirst = (latest, existing) => {
