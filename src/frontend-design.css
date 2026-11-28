@@ -120,3 +120,42 @@
   .hero-orb,.orbit-ring,.orb-core,.token-card,.primary-cta,.card-arrow,.tabs button{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
+
+/* REMARKABLE — global typography system */
+:root{
+  --rm-font-body:"Space Grotesk",system-ui,sans-serif;
+  --rm-font-display:"Sora","Space Grotesk",system-ui,sans-serif;
+  --rm-font-data:"IBM Plex Mono","DM Mono",monospace;
+  font-family:var(--rm-font-body);
+}
+html,body,#root,.app{
+  font-family:var(--rm-font-body)!important;
+}
+body,button,input,textarea,select,a{
+  font-family:var(--rm-font-body)!important;
+}
+h1,h2,h3,h4,h5,h6,
+.hero h1,.section-head h2,.manifesto h2,
+.modal h3,.brand,.token-title h3{
+  font-family:var(--rm-font-display)!important;
+  font-weight:600;
+  font-feature-settings:"ss01" on;
+}
+.hero h1 em,.section-head h2 em,.manifesto h2 em,.modal h3 em{
+  font-family:var(--rm-font-display)!important;
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:-.065em;
+}
+.eyebrow,.hero-stats small,.ticker-track,.art-caption,
+.orbit-label,.market-note,.token-symbol,.token-address,
+.price-change,.card-foot,.modal label,.portfolio-label,
+[class*="mono"],[data-font="mono"]{
+  font-family:var(--rm-font-data)!important;
+  font-variant-numeric:tabular-nums;
+}
+.hero h1{letter-spacing:-.085em}
+.section-head h2,.manifesto h2{letter-spacing:-.075em}
+button,input,textarea,select{font-size:inherit}
