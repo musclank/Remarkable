@@ -34,6 +34,16 @@ Open `http://localhost:8000/health` or `http://localhost:8000/docs`.
 
 ## Deployment
 
+### Deploy with Render Blueprint
+
+A root-level `render.yaml` has been added for a Render web service named `remarkable-python-api`. It points to `backend/`, installs the requirements, starts Uvicorn, and uses `/health` as the health check. The Blueprint selects the Singapore region and Free plan for initial testing.
+
+To deploy it, open Render Dashboard, create a **Blueprint** from the `musclank/Remarkable` GitHub repository, select the `main` branch, and apply the Blueprint. Render will build and deploy the Python service. After the first deployment, copy its HTTPS `onrender.com` URL and check `/health` and `/docs`.
+
+Render Free web services can spin down after 15 minutes without traffic and may take about a minute to wake up, so this is suitable for testing, not a reliable always-on production API.
+
+### Manual deployment
+
 Deploy this `backend` directory as a Python web service on a host that supports FastAPI / Uvicorn or Docker. Set the start command to:
 
 ```bash
