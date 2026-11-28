@@ -34,7 +34,7 @@ export function normalizeMarketToken(raw, index = 0) {
   const volume = pick(raw.volume24h, raw.volume_24h, raw.volume24H, raw.volume?.h24, raw.volume, token.volume24h, pool.volume24h, pool.volume_24h, pool.volume?.h24, market.volume24h, market.volume_24h, market.volume);
   let change = pick(raw.priceChange24h, raw.price_change_24h, raw.change24h, raw.change_24h, raw.priceChangePercent24h, raw.price_change_percent_24h, raw.priceChange?.h24, token.priceChange24h, pool.priceChange24h, pool.priceChange?.h24, market.priceChange24h, market.change24h, market.priceChangePercent24h);
   if (change && typeof change === 'object') change = pick(change.percent, change.percentage, change.value);
-  const address = pick(token.address, token.tokenAddress, token.contractAddress, token.mint, raw.address, raw.tokenAddress, raw.contractAddress, raw.mint, pool.tokenAddress, pool.baseTokenAddress, '');
+  const address = pick(token.address, token.tokenAddress, token.contractAddress, token.contract_address, token.mint, raw.address, raw.tokenAddress, raw.contractAddress, raw.contract_address, raw.mint, pool.tokenAddress, pool.baseTokenAddress, '');
   const chain = String(pick(token.chain, raw.chain, token.network, raw.network, token.chainName, raw.chainName, token.chainId, raw.chainId, 'BASE')).toUpperCase();
   const color = raw.color || ['#b5ff6d','#a78bfa','#ffb8dc','#75d8ff','#ff9e68','#d4d7e3'][index % 6];
   const icon = imageUrl(pick(
