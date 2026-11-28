@@ -102,7 +102,50 @@ const isBase = value => {
   return chain === "base" || chain === "8453" || chain.includes("base mainnet");
 };
 
-const tokenAddress = item => String(item?.baseToken?.address || item?.tokenAddress || item?.address || item?.token?.address || item?.contractAddress || "").trim();
+const tokenAddress = item => String(item?.baseToken?.address || item?.tokenAddress || item?.address || item?.token?.address || item?.contract_address || item?.contractAddress || "").trim();
+// Clanker's Trending endpoint is market-ranked and can omit freshly deployed tokens.
+// Use the public launch-date feed as the authoritative source for the Explore > New tab.
+const fetchLatestClankerTokens = async (chainId = null) => {
+  const params = new URLSearchParams({ sortBy: "deployed-at", sort: "desc", limit: "20", includeMarket: "true" });
+  if (chainId) params.set("chainId", String(chainId));
+  const payload = await getJson("https://www.clanker.world/api/tokens?" + params.toString());
+  const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.tokens) ? payload.tokens : [];
+  return rows.map(item => {
+    const address = String(item?.contract_address || item?.tokenAddress || item?.address || "").trim();
+    const id = Number(item?.chain_id || item?.chainId || chainId || 8453);
+    const chain = id === 8453 ? "BASE" : String(item?.chain || item?.network || id).toUpperCase();
+    const market = item?.market || item?.marketData || item?.market_data || {};
+    return {
+      ...item,
+      id: item?.id || address,
+      address,
+      tokenAddress: address,
+      contractAddress: address,
+      chain,
+      chainId: id,
+      type: "New",
+      name: item?.name || item?.token_name || item?.symbol || "New token",
+      symbol: item?.symbol || item?.ticker || "TOKEN",
+      baseToken: { address, name: item?.name || item?.symbol || "New token", symbol: item?.symbol || "TOKEN" },
+      imageUrl: item?.image_url || item?.imageUri || item?.image_uri || item?.image || item?.logo || "",
+      marketCap: item?.market_cap_usd || item?.marketCap || market?.marketCap || market?.market_cap,
+      volume24h: item?.volume_24h_usd || item?.volume24h || market?.volume24h || market?.volume_24h,
+      priceChange24h: item?.price_change_percentage_24h || item?.priceChange24h || market?.priceChange24h,
+      deployedAt: item?.deployed_at || item?.deployedAt || item?.created_at || item?.createdAt,
+      description: item?.description || "Recently launched on Clanker."
+    };
+  }).filter(item => item.address);
+};
+
+const mergeLatestFirst = (latest, existing) => {
+  const merged = new Map();
+  for (const item of [...latest, ...existing]) {
+    const address = tokenAddress(item).toLowerCase();
+    if (address && !merged.has(address)) merged.set(address, item);
+  }
+  return [...merged.values()];
+};
+
 
 const mergeBaseTokens = async (clankerTokens) => {
   const baseClanker = clankerTokens.filter(item => isBase(item) || (!item?.chainId && !item?.chain && !item?.network));
@@ -150,7 +193,8 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   if (url.searchParams.get("chain")?.toUpperCase() === "BASE") {
     try {
-      const tokens = await withRegisteredTokens(await fetchBaseDexTokens(), env);
+      const latest = await fetchLatestClankerTokens(8453).catch(() => []);
+      const tokens = await withRegisteredTokens(mergeLatestFirst(latest, await fetchBaseDexTokens()), env);
       if (!tokens.length) return json({ error: "No Base tokens were returned by Clanker or DexScreener", detail: "The live providers returned no Base token pairs. Try again shortly." }, 502, url.origin);
       return json({ source: "Clanker + DexScreener Base", tokens }, 200, url.origin, "public, max-age=15, s-maxage=20");
     } catch (error) {
@@ -163,8 +207,11 @@ export async function onRequest({ request, env }) {
     const clanker = await getJson("https://www.clanker.world/api/tokens/trending");
     const tokens = extractTokens(clanker);
     if (Array.isArray(tokens) && tokens.length) {
-      const combined = await withRegisteredTokens(await mergeBaseTokens(tokens).catch(() => tokens), env);
-      return json({ source: "Clanker + DexScreener Base", tokens: combined }, 200, origin, "public, max-age=15, s-maxage=20");
+      const combined = await mergeBaseTokens(tokens).catch(() => tokens);
+      const latest = await fetchLatestClankerTokens().catch(() => []);
+      const withLatest = mergeLatestFirst(latest, combined);
+      const registered = await withRegisteredTokens(withLatest, env);
+      return json({ source: "Clanker Latest + Trending + DexScreener", tokens: registered }, 200, origin, "public, max-age=10, s-maxage=15");
     }
     clankerError = "Clanker returned no token records";
   } catch (error) {
