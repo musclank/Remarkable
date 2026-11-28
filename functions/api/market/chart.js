@@ -7,6 +7,7 @@ const CHAINS = {
   BASE: "base", "8453": "base",
   BSC: "bsc", BNB: "bsc", "56": "bsc",
   SOLANA: "solana",
+  ARB: "arbitrum", ARBITRUM: "arbitrum", "ARBITRUM ONE": "arbitrum", "42161": "arbitrum",
   ETH: "ethereum", ETHEREUM: "ethereum", "1": "ethereum"
 };
 
