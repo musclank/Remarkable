@@ -79,3 +79,11 @@ The site footer includes in-app Docs, About, Terms of Use, and Privacy Notice di
 REMARKABLE uses `@privy-io/react-auth` for sign-in and embedded EVM wallet access. Set the public Privy App ID as `VITE_PRIVY_APP_ID` in Cloudflare Pages (Production and Preview environments), then redeploy. Add the deployed REMARKABLE domain and preview domain to the allowed app origins in the Privy dashboard. The App ID is intended for frontend configuration; never expose a Privy App Secret or other server secrets in a `VITE_*` variable.
 
 The current Clanker v5 launch flow is still **Base mainnet only**. Privy provides authentication and wallet transaction signing; Clanker handles token deployment. BNB Chain and Solana deployment require their own compatible launch contracts / launch services and are not enabled by this Privy connection alone.
+
+## Python API (FastAPI)
+
+A starter backend is available in `backend/`. The React + Vite frontend continues to deploy to Cloudflare Pages; the FastAPI service must be deployed separately to a Python-capable host.
+
+The starter currently provides `GET /`, `GET /health`, and `GET /api/v1/status`, plus interactive API docs at `/docs`. It is an isolated scaffold and does not yet replace or connect the existing Cloudflare Pages Functions, token registry, market feed, or launch flow.
+
+See [backend/README.md](backend/README.md) for local setup, environment configuration, and deployment instructions. Set the backend's `FRONTEND_ORIGINS` to the exact production and preview origins before connecting frontend requests.
