@@ -51,7 +51,7 @@ export async function onRequest({ request }) {
         return {
           id: "dex-search-" + String(pair.chainId) + "-" + String(token.address),
           name: token.name || token.symbol || "Unknown token",
-          symbol: String(token.symbol || "TOKEN").replace(/^\\$/, "").toUpperCase(),
+          symbol: String(token.symbol || "TOKEN").replace(/^\$/, "").toUpperCase(),
           desc: "DexScreener search result",
           chain: String(pair.chainId).toUpperCase(),
           address: String(token.address),
