@@ -27,14 +27,15 @@ function RobotStudio(){
   const pelvis=box(group,.7,.36,.42,dark,0,1.05,0);box(group,.48,.13,.44,metal,0,1.25,0);
   const torso=new THREE.Group();torso.position.y=1.28;group.add(torso);
   box(torso,.92,.95,.5,dark,0,.52,0);box(torso,.78,.75,.53,dark,0,.53,.025);
-  box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.2,.2,.08,lime,0,.64,.37);
+  box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.13,.13,.08,new THREE.MeshStandardMaterial({color:'#ff7b28'}),-.12,.78,.37);box(torso,.17,.13,.08,lime,.02,.64,.37);box(torso,.21,.12,.08,lime,.11,.52,.37);box(torso,.56,.06,.08,new THREE.MeshStandardMaterial({color:'#279de0'}),0,.39,.37);
   box(torso,.6,.045,.06,lime,0,.35,.34);box(torso,.34,.08,.08,metal,0,.98,.02);
   for(let s of [-1,1]){cyl(torso,.055,.055,.18,metal,s*.36,.18,.1);sphere(torso,.07,lime,s*.36,.18,.2);}
   // Head and neck
   const neck=cyl(group,.12,.15,.22,dark,0,1.9,0);const head=new THREE.Group();head.position.set(0,2.1,0);group.add(head);
-  box(head,.58,.48,.48,metal,0,0,0);box(head,.48,.29,.5,black,0,-.02,.05);box(head,.12,.1,.035,glass,-.13,-.01,.31);box(head,.12,.1,.035,glass,.13,-.01,.31);
-  box(head,.18,.035,.025,lime,0,-.15,.32);box(head,.1,.1,.56,dark,0,.25,-.03);
-  for(let s of [-1,1]){box(head,.12,.24,.18,dark,s*.34,0,0);sphere(head,.07,metal,s*.37,0,.02);}
+  box(head,.82,.68,.48,lime,0,0,0);box(head,.62,.08,.54,new THREE.MeshStandardMaterial({color:'#e45b3c',metalness:.45,roughness:.3}),0,.22,.04);
+  for(let side of [-1,1]){box(head,.34,.34,.07,new THREE.MeshStandardMaterial({color:'#e45b3c',metalness:.45,roughness:.3}),side*.21,-.04,.29);box(head,.23,.24,.075,metal,side*.21,-.04,.33);box(head,.1,.22,.08,black,side*.21+.055,-.04,.37);for(let bx of [-1,1])sphere(head,.025,metal,side*.21+bx*.13,.09,.37);}
+  box(head,.5,.055,.07,black,0,-.27,.28);box(head,.16,.14,.16,dark,0,.39,-.04);
+  for(let side of [-1,1]){cyl(head,.22,.22,.18,metal,side*.47,-.02,0,24);cyl(head,.17,.17,.2,dark,side*.52,-.02,0,24);}
   // Arms with shoulder/elbow pivots and articulated forearms
   const arms=[];
   for(let s of [-1,1]){
