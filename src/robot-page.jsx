@@ -165,7 +165,7 @@ function RobotStudio(){
     dockingJaws.push({jaw,movingJaw,side});
   }
   const cableStart=new THREE.Vector3(station.position.x,1.72,station.position.z-.91);
-  const cableEnd=new THREE.Vector3(0,1.68,station.position.z+.12-.67);
+  const cableEnd=new THREE.Vector3(station.position.x,1.68,station.position.z+.12-.67);
   const cableCurve=new THREE.CatmullRomCurve3([
     cableStart,
     new THREE.Vector3(station.position.x-.18,1.72,station.position.z-.65),
