@@ -151,6 +151,30 @@ function RobotStudio(){
   const chargeCanvas=document.createElement('canvas');chargeCanvas.width=512;chargeCanvas.height=256;const chargeCtx=chargeCanvas.getContext('2d');
   const chargeTexture=new THREE.CanvasTexture(chargeCanvas);chargeTexture.colorSpace=THREE.SRGBColorSpace;const chargeDisplay=new THREE.Mesh(new THREE.PlaneGeometry(.58,.3),new THREE.MeshBasicMaterial({map:chargeTexture}));chargeDisplay.position.set(0,1.03,-.52);station.add(chargeDisplay);
   const chargeLight=new THREE.PointLight(0x55eaff,2.4,4);chargeLight.position.set(0,1.5,-.35);station.add(chargeLight);
+  // Physical rear charging port and a flexible power umbilical that bridges the dock to the robot.
+  const robotChargePort=new THREE.Group();robotChargePort.position.set(0,1.68,-.67);group.add(robotChargePort);
+  const portHousing=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.09,32),black);portHousing.rotation.x=Math.PI/2;robotChargePort.add(portHousing);
+  const portRing=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,12,32),stationGlow);portRing.rotation.y=Math.PI;portRing.position.z=-.055;robotChargePort.add(portRing);
+  const portCore=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.12,24),stationMetal);portCore.rotation.x=Math.PI/2;portCore.position.z=-.09;robotChargePort.add(portCore);
+  const dockingJaws=[];
+  for(const side of [-1,1]){
+    const jaw=new THREE.Group();jaw.position.set(side*.72,.43,.32);station.add(jaw);
+    box(jaw,.32,.12,.48,stationMetal,0,0,0,.035);
+    const movingJaw=box(jaw,.12,.22,.34,stationIvory,side*-.12,.15,0,.035);
+    box(jaw,.055,.1,.2,stationGlow,side*-.12,.16,.02,.02);
+    dockingJaws.push({jaw,movingJaw,side});
+  }
+  const cableStart=new THREE.Vector3(station.position.x,1.72,station.position.z-.91);
+  const cableEnd=new THREE.Vector3(0,1.68,station.position.z+.12-.67);
+  const cableCurve=new THREE.CatmullRomCurve3([
+    cableStart,
+    new THREE.Vector3(-.18,1.72,station.position.z-.65),
+    new THREE.Vector3(.12,1.54,station.position.z-.45),
+    new THREE.Vector3(.02,1.66,station.position.z-.38),
+    cableEnd
+  ]);
+  const powerCable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,.065,12,false),black);scene.add(powerCable);
+  const cableGlow=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,.018,8,false),stationGlow);scene.add(cableGlow);
   for(let i=0;i<5;i++)box(station,.18,.035,.1,stationGlow,-.4+i*.2,.43,.78,.015);
   const dockState=chargeStateRef.current;
   const renderChargeDisplay=(pct,active)=>{chargeCtx.fillStyle='#041722';chargeCtx.fillRect(0,0,512,256);chargeCtx.strokeStyle='#286274';chargeCtx.strokeRect(8,8,496,240);chargeCtx.fillStyle='#64eaff';chargeCtx.font='bold 32px monospace';chargeCtx.fillText(active?'CHARGING':'POWER DOCK',28,56);chargeCtx.fillStyle='#d7f7ff';chargeCtx.font='bold 52px monospace';chargeCtx.fillText(Math.round(pct*100)+'%',28,132);chargeCtx.strokeStyle='#1d5362';chargeCtx.lineWidth=22;chargeCtx.strokeRect(28,166,450,32);chargeCtx.strokeStyle=active?'#64eaff':'#70ff9c';chargeCtx.lineWidth=18;chargeCtx.strokeRect(39,177,428*Math.max(.02,pct),10);chargeCtx.fillStyle='#83aab8';chargeCtx.font='18px monospace';chargeCtx.fillText(active?'DOCKED / POWER LINK':'DRIVE INTO DOCK TO CHARGE',28,226);chargeTexture.needsUpdate=true};
@@ -187,9 +211,9 @@ function RobotStudio(){
     else{group.rotation.y=THREE.MathUtils.damp(group.rotation.y,0,3,dt);service.elapsed+=dt;scanBeam.visible=true;scanBeam.position.y=1.15+Math.sin(service.elapsed*1.25)*.62;scanHead.rotation.x=Math.sin(service.elapsed*1.5)*.04;serviceArm.rotation.y=Math.sin(service.elapsed*1.2)*.2;serviceArm.rotation.z=-.18+Math.sin(service.elapsed*1.8)*.12;renderDiagnostics(Math.min(1,service.elapsed/12),true);if(service.elapsed>=12){service.active=false;service.elapsed=0;setMaintenance(false);setDiagnostic(100);scanBeam.visible=false;renderDiagnostics(1,false)}}
    }else{scanBeam.visible=false;serviceArm.rotation.z=THREE.MathUtils.damp(serviceArm.rotation.z,0,3,dt);scanHead.rotation.x=THREE.MathUtils.damp(scanHead.rotation.x,0,3,dt);renderDiagnostics(0,false)}
    if(!active&&!service.active){head.rotation.y=Math.sin(clock.elapsedTime*.55)*.12;head.rotation.x=Math.sin(clock.elapsedTime*.8)*.035;torso.rotation.y=Math.sin(clock.elapsedTime*.4)*.025}else{head.rotation.y=THREE.MathUtils.damp(head.rotation.y,0,4,dt);head.rotation.x=THREE.MathUtils.damp(head.rotation.x,0,4,dt)}
-   if(dockState.active){group.position.x=THREE.MathUtils.damp(group.position.x,station.position.x,5,dt);group.position.z=THREE.MathUtils.damp(group.position.z,station.position.z+.12,5,dt);group.rotation.y=THREE.MathUtils.damp(group.rotation.y,0,5,dt);dockState.battery=Math.min(1,dockState.battery+dt*.035);chargeLight.intensity=2.4+Math.sin(clock.elapsedTime*5)*.6;chargerArm.rotation.x=Math.sin(clock.elapsedTime*2)*.035;renderChargeDisplay(dockState.battery,true)}else{chargeLight.intensity=1.2;renderChargeDisplay(dockState.battery,false)}
+   if(dockState.active){group.position.x=THREE.MathUtils.damp(group.position.x,station.position.x,5,dt);group.position.z=THREE.MathUtils.damp(group.position.z,station.position.z+.12,5,dt);group.position.y=THREE.MathUtils.damp(group.position.y,.36,5,dt);group.rotation.y=THREE.MathUtils.damp(group.rotation.y,0,5,dt);dockState.battery=Math.min(1,dockState.battery+dt*.035);chargeLight.intensity=2.4+Math.sin(clock.elapsedTime*5)*.6;chargerArm.rotation.x=Math.sin(clock.elapsedTime*2)*.035;portRing.material.emissiveIntensity=1.8+Math.sin(clock.elapsedTime*6)*.9;cableGlow.material.emissiveIntensity=1.6+Math.sin(clock.elapsedTime*4)*.65;dockingJaws.forEach(({movingJaw,side})=>{movingJaw.position.x=THREE.MathUtils.damp(movingJaw.position.x,side*-.12,7,dt)});renderChargeDisplay(dockState.battery,true)}else{group.position.y=THREE.MathUtils.damp(group.position.y,0,8,dt);chargeLight.intensity=1.2;portRing.material.emissiveIntensity=.35;cableGlow.material.emissiveIntensity=.25;dockingJaws.forEach(({movingJaw,side})=>{movingJaw.position.x=THREE.MathUtils.damp(movingJaw.position.x,side*-.28,5,dt)});renderChargeDisplay(dockState.battery,false)}
    chargeUiTick+=dt;if(chargeUiTick>.4){chargeUiTick=0;setBattery(Math.round(dockState.battery*100));if(chargeStatusRef.current)chargeStatusRef.current.classList.toggle('charging',dockState.active)}
-   const walking=active||serviceWalking;const t=walk.current;legs.forEach(({hip,knee,side,pod,treadBlocks,treadWheels})=>{hip.rotation.x=walking?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=walking?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt);treadWheels.forEach(wheel=>{wheel.rotation.x=walking?t*.72:THREE.MathUtils.damp(wheel.rotation.x,0,5,dt)});treadBlocks.forEach(({mesh,side:trackSide,angle})=>{const a=angle+(walking?t*.72:0);mesh.position.set(trackSide*.305,Math.sin(a)*.205,Math.cos(a)*.29);mesh.rotation.x=a})});
+   const walking=active||serviceWalking;const t=walk.current;legs.forEach(({hip,knee,side,pod,treadBlocks,treadWheels})=>{hip.rotation.x=walking?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,dockState.active?-.18:0,8,dt);knee.rotation.x=walking?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,dockState.active?.28:0,8,dt);treadWheels.forEach(wheel=>{wheel.rotation.x=walking?t*.72:THREE.MathUtils.damp(wheel.rotation.x,0,5,dt)});treadBlocks.forEach(({mesh,side:trackSide,angle})=>{const a=angle+(walking?t*.72:0);mesh.position.set(trackSide*.305,Math.sin(a)*.205,Math.cos(a)*.29);mesh.rotation.x=a})});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=walking?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=walking?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
    torso.rotation.z=walking?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=walking?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
    camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
