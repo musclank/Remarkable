@@ -1,47 +1,87 @@
-import React,{useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowLeft,RotateCcw,Play,Pause,Move3D,SlidersHorizontal} from 'lucide-react';
+import * as THREE from 'three';
+import {ArrowLeft,RotateCcw,Move3D,Gamepad2} from 'lucide-react';
 import './robot-studio.css';
 
 function RobotStudio(){
-  const [joints,setJoints]=useState({head:0,leftArm:-18,rightArm:18,leftLeg:0,rightLeg:0,torso:0});
-  const [rotation,setRotation]=useState({x:-8,y:-24});
-  const [walking,setWalking]=useState(false);
-  const [drag,setDrag]=useState(null);
-  const update=(key,value)=>setJoints(prev=>({...prev,[key]:Number(value)}));
-  const reset=()=>{setJoints({head:0,leftArm:-18,rightArm:18,leftLeg:0,rightLeg:0,torso:0});setRotation({x:-8,y:-24});setWalking(false)};
-  const pointerDown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);setDrag({x:e.clientX,y:e.clientY,rx:rotation.x,ry:rotation.y})};
-  const pointerMove=e=>{if(!drag)return;setRotation({x:Math.max(-35,Math.min(35,drag.rx+(e.clientY-drag.y)*.55)),y:drag.ry+(e.clientX-drag.x)*.65})};
-  const sliders=[['Head turn','head',-55,55],['Left arm','leftArm',-100,100],['Right arm','rightArm',-100,100],['Left leg','leftLeg',-55,55],['Right leg','rightLeg',-55,55],['Torso twist','torso',-45,45]];
-  return <div className="robot-app">
-    <header className="robot-topbar"><a className="robot-back" href="/"><ArrowLeft size={16}/> REMARKABLE</a><span className="robot-top-label"><Move3D size={15}/> ROBOT STUDIO <i>EXPERIMENTAL</i></span><button className="robot-reset" onClick={reset}><RotateCcw size={15}/> Reset pose</button></header>
-    <main className="robot-layout">
-      <section className="robot-intro"><div className="robot-eyebrow"><span/> INTERACTIVE 3D LAB · 001</div><h1>Build a robot.<br/><em>Move every joint.</em></h1><p>Explore a mechanical character in 3D. Drag to orbit the view, then use the joint controls to pose your robot.</p></section>
-      <section className="robot-workspace">
-        <div className="robot-view-head"><span>MODEL VIEW <b>01 / 01</b></span><span>DRAG TO ROTATE</span></div>
-        <div className="robot-stage" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={()=>setDrag(null)} onPointerCancel={()=>setDrag(null)}>
-          <div className="robot-stage-grid"/><div className="robot-halo"/><div className="robot-floor"/>
-          <div className="robot-orbit orbit-a"/><div className="robot-orbit orbit-b"/>
-          <div className={'robot-model '+(walking?'robot-walking':'')} style={{'--rx':rotation.x+'deg','--ry':rotation.y+'deg','--head':joints.head+'deg','--left-arm':joints.leftArm+'deg','--right-arm':joints.rightArm+'deg','--left-leg':joints.leftLeg+'deg','--right-leg':joints.rightLeg+'deg','--torso':joints.torso+'deg'}}>
-            <div className="robot-shadow"/>
-            <div className="robot-torso"><div className="torso-plate"/><div className="chest-core"/><div className="chest-line"/><span className="chest-bolt bolt-a"/><span className="chest-bolt bolt-b"/><div className="waist"/></div>
-            <div className="robot-neck"/>
-            <div className="robot-head"><div className="head-shell"><div className="head-ear ear-left"/><div className="head-ear ear-right"/><div className="robot-face"><span className="robot-eye eye-left"/><span className="robot-eye eye-right"/><span className="robot-mouth"/></div><div className="head-topline"/></div></div>
-            <div className="robot-arm arm-left"><div className="robot-shoulder"/><div className="robot-upper-arm"><span className="arm-stripe"/></div><div className="robot-elbow"/><div className="robot-forearm"><span className="forearm-light"/></div><div className="robot-hand"><i/><i/><i/></div></div>
-            <div className="robot-arm arm-right"><div className="robot-shoulder"/><div className="robot-upper-arm"><span className="arm-stripe"/></div><div className="robot-elbow"/><div className="robot-forearm"><span className="forearm-light"/></div><div className="robot-hand"><i/><i/><i/></div></div>
-            <div className="robot-leg leg-left"><div className="robot-hip"/><div className="robot-thigh"><span/></div><div className="robot-knee"/><div className="robot-shin"><span/></div><div className="robot-foot"/></div>
-            <div className="robot-leg leg-right"><div className="robot-hip"/><div className="robot-thigh"><span/></div><div className="robot-knee"/><div className="robot-shin"><span/></div><div className="robot-foot"/></div>
-          </div>
-          <div className="robot-view-caption"><span><i/> MODEL ACTIVE</span><span>Y {Math.round(rotation.y)}° · X {Math.round(rotation.x)}°</span></div>
-        </div>
-        <div className="robot-action-row"><button className={walking?'robot-action active':'robot-action'} onClick={()=>setWalking(v=>!v)}>{walking?<Pause size={15}/>:<Play size={15}/>} {walking?'Stop walk cycle':'Preview walk cycle'}</button><span>CSS 3D · REAL-TIME JOINTS</span></div>
-      </section>
-      <aside className="robot-controls"><div className="robot-controls-head"><div><SlidersHorizontal size={16}/><strong>Joint controls</strong></div><span>6 AXES</span></div><p>Adjust each joint to create your own pose.</p>
-        {sliders.map(([label,key,min,max])=><label className="robot-slider" key={key}><span>{label}<b>{joints[key]}°</b></span><input type="range" min={min} max={max} value={joints[key]} onChange={e=>update(key,e.target.value)}/><small><i>{min}°</i><i>{max}°</i></small></label>)}
-        <button className="robot-reset-full" onClick={reset}><RotateCcw size={15}/> Reset all joints</button>
-      </aside>
-    </main>
-    <footer className="robot-footer"><span>REMARKABLE / ROBOT STUDIO</span><span>Prototype · Made for exploration</span></footer>
-  </div>
+ const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),walk=useRef(0),keys=useRef({});
+ const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false);
+ useEffect(()=>{
+  const host=mount.current;if(!host)return;
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#080e14');scene.fog=new THREE.Fog('#080e14',13,34);
+  const camera=new THREE.PerspectiveCamera(35,host.clientWidth/host.clientHeight,.1,100);camera.position.set(5,4.2,8);camera.lookAt(0,1.2,0);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xc8e4ff,0x1a241b,2.1));
+  const key=new THREE.DirectionalLight(0xfff0d6,3.5);key.position.set(4,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+  const rim=new THREE.DirectionalLight(0x72cfff,2.4);rim.position.set(-5,4,-4);scene.add(rim);
+  const green=new THREE.PointLight(0xb5ff6d,2,8);green.position.set(0,2.5,2);scene.add(green);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:'#111b22',metalness:.25,roughness:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+  const grid=new THREE.GridHelper(50,50,'#354b46','#1b2b30');grid.position.y=.005;scene.add(grid);
+  const metal=new THREE.MeshStandardMaterial({color:'#8799a5',metalness:.82,roughness:.28}),dark=new THREE.MeshStandardMaterial({color:'#263641',metalness:.7,roughness:.38}),black=new THREE.MeshStandardMaterial({color:'#0c151c',metalness:.4,roughness:.4}),lime=new THREE.MeshStandardMaterial({color:'#b5ff6d',emissive:'#5c9d2d',emissiveIntensity:1.2,metalness:.35,roughness:.25}),glass=new THREE.MeshStandardMaterial({color:'#8de9ff',emissive:'#2aa5c8',emissiveIntensity:1.8,metalness:.35,roughness:.15});
+  const group=new THREE.Group();scene.add(group);robot.current=group;
+  const mat=(m)=>m;const box=(parent,w,h,d,m,x,y,z,bevel=.05)=>{const geo=new THREE.BoxGeometry(w,h,d);const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
+  const sphere=(parent,r,m,x,y,z,scale)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);mesh.position.set(x,y,z);if(scale)mesh.scale.set(...scale);mesh.castShadow=true;parent.add(mesh);return mesh};
+  const cyl=(parent,r1,r2,h,m,x,y,z,seg=20)=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh};
+  // Lower body and torso
+  const pelvis=box(group,.7,.36,.42,dark,0,1.05,0);box(group,.48,.13,.44,metal,0,1.25,0);
+  const torso=new THREE.Group();torso.position.y=1.28;group.add(torso);
+  box(torso,.92,.95,.5,metal,0,.52,0);box(torso,.78,.75,.53,dark,0,.53,.025);
+  box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.2,.2,.08,lime,0,.64,.37);
+  box(torso,.6,.045,.06,lime,0,.35,.34);box(torso,.34,.08,.08,metal,0,.98,.02);
+  for(let s of [-1,1]){cyl(torso,.055,.055,.18,metal,s*.36,.18,.1);sphere(torso,.07,lime,s*.36,.18,.2);}
+  // Head and neck
+  const neck=cyl(group,.12,.15,.22,dark,0,1.9,0);const head=new THREE.Group();head.position.set(0,2.1,0);group.add(head);
+  box(head,.58,.48,.48,metal,0,0,0);box(head,.48,.29,.5,black,0,-.02,.05);box(head,.12,.1,.035,glass,-.13,-.01,.31);box(head,.12,.1,.035,glass,.13,-.01,.31);
+  box(head,.18,.035,.025,lime,0,-.15,.32);box(head,.1,.1,.56,dark,0,.25,-.03);
+  for(let s of [-1,1]){box(head,.12,.24,.18,dark,s*.34,0,0);sphere(head,.07,metal,s*.37,0,.02);}
+  // Arms with shoulder/elbow pivots and articulated forearms
+  const arms=[];
+  for(let s of [-1,1]){
+   const pivot=new THREE.Group();pivot.position.set(s*.62,1.92,0);group.add(pivot);
+   sphere(pivot,.22,metal,0,0,0);cyl(pivot,.13,.14,.42,dark,0,-.27,0);
+   box(pivot,.24,.32,.27,metal,0,-.28,.02);box(pivot,.18,.05,.29,lime,0,-.18,.16);
+   const elbow=new THREE.Group();elbow.position.y=-.48;pivot.add(elbow);sphere(elbow,.15,dark,0,0,0);cyl(elbow,.105,.12,.36,metal,0,-.22,0);
+   box(elbow,.2,.25,.22,dark,0,-.23,.02);box(elbow,.17,.05,.24,lime,0,-.2,.14);
+   const hand=box(elbow,.19,.16,.22,metal,0,-.46,.04);for(let i=-1;i<=1;i++)box(elbow,.045,.13,.05,dark,i*.065,-.57,.13);
+   arms.push({pivot,elbow,side:s});
+  }
+  // Legs with hips, knee joints and broad feet
+  const legs=[];
+  for(let s of [-1,1]){
+   const hip=new THREE.Group();hip.position.set(s*.25,.91,0);group.add(hip);sphere(hip,.15,dark,0,0,0);
+   box(hip,.28,.48,.32,metal,0,-.27,0);box(hip,.2,.08,.34,lime,0,-.19,.18);
+   const knee=new THREE.Group();knee.position.y=-.52;hip.add(knee);sphere(knee,.14,metal,0,0,0);box(knee,.23,.42,.27,dark,0,-.22,0);
+   box(knee,.13,.24,.3,metal,0,-.23,.05);const foot=box(knee,.36,.16,.52,black,0,-.48,.11);box(knee,.28,.045,.38,lime,0,-.42,.28);
+   legs.push({hip,knee,side:s});
+  }
+  // Small back pack and antenna
+  box(group,.52,.55,.22,dark,0,1.65,-.32);box(group,.32,.34,.06,metal,0,1.68,-.45);sphere(group,.07,lime,0,1.88,-.47);
+  // Scale and initial placement
+  group.scale.setScalar(1.05);group.position.set(0,0,0);
+  const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};
+  const observer=new ResizeObserver(resize);observer.observe(host);
+  const clock=new THREE.Clock();let frame=0;
+  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0);const z=d.y+(keys.current.s?1:0)-(keys.current.w?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
+   if(active){group.position.x+=nx*dt*2.1*speed;group.position.z+=nz*dt*2.1*speed;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speed;}
+   const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
+   arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=active?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=active?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
+   torso.rotation.z=active?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=active?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
+   camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
+  };animate();
+  return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.dispose();host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})};
+ },[speed]);
+ useEffect(()=>{const down=e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.current[k.replace('arrow','')]=true;keys.current[k]=true;e.preventDefault()}};const up=e=>{const k=e.key.toLowerCase();keys.current[k]=false;keys.current[k.replace('arrow','')]=false};window.addEventListener('keydown',down);window.addEventListener('keyup',up);return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up)}},[]);
+ const reset=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false);if(robot.current){robot.current.position.set(0,0,0);robot.current.rotation.set(0,0,0)}};
+ const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
+ const moveJoy=e=>{const rect=e.currentTarget.getBoundingClientRect();const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),max=rect.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));const x=dx*k/max,y=dy*k/max;drive.current={x,y};setJoystick({x:x*34,y:y*34});setMoving(Math.hypot(x,y)>.06)};
+ const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};
+ return <div className="robot-app">
+ <header className="robot-topbar"><a className="robot-back" href="/"><ArrowLeft size={16}/> REMARKABLE</a><span className="robot-top-label"><Move3D size={15}/> ROBOT STUDIO <i>3D CONTROL</i></span><button className="robot-reset" onClick={reset}><RotateCcw size={15}/> Reset</button></header>
+ <main className="robot-drive-page"><section className="robot-drive-heading"><div><div className="robot-eyebrow"><span/> REAL-TIME ROBOT SIMULATOR</div><h1>Take <em>control.</em></h1><p>A fully 3D mechanical robot. Drive it around the space using the on-screen joystick, or use WASD / arrow keys.</p></div><label className="robot-speed">SPEED <b>{speed.toFixed(1)}x</b><input type="range" min=".4" max="2.5" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label></section>
+ <section className="robot-game-area"><div className="robot-three-view" ref={mount}><div className="robot-three-loading">INITIALIZING 3D ROBOT…</div><div className="robot-three-status"><span className={moving?'active':''}/> {moving?'ROBOT MOVING':'READY · JOYSTICK CONNECTED'}</div></div>
+ <div className="robot-drive-overlay"><div className="robot-joystick-label"><Gamepad2 size={15}/> VIRTUAL JOYSTICK <small>HOLD + DRAG</small></div><div className="robot-joystick" onPointerDown={startJoy} onPointerMove={e=>{if(e.buttons)moveJoy(e)}} onPointerUp={stopJoy} onPointerCancel={stopJoy} onLostPointerCapture={stopJoy}><div className="robot-joy-ring"/><div className="robot-joy-knob" style={{transform:'translate('+joystick.x+'px,'+joystick.y+'px)'}}/><span className="joy-up">▲</span><span className="joy-down">▼</span><span className="joy-left">◀</span><span className="joy-right">▶</span></div><div className="robot-drive-hint">DRAG TO WALK</div></div>
+ <div className="robot-drive-help"><span><b>W A S D</b> / ARROWS <i>Move</i></span><span><b>JOYSTICK</b> <i>Mobile control</i></span><span><b>3D VIEW</b> <i>Follow camera</i></span></div></section></main>
+ <footer className="robot-footer"><span>REMARKABLE / ROBOT STUDIO</span><span>THREE.JS · INTERACTIVE SIMULATION</span></footer></div>
 }
 createRoot(document.getElementById('robot-root')).render(<RobotStudio/>);
