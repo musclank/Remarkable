@@ -17,6 +17,7 @@
     "vite": "^6.0.5",
     "clanker-sdk": "^5.1.0",
     "viem": "^2.49.3",
-    "@privy-io/react-auth": "^3.52.1"
+    "@privy-io/react-auth": "^3.52.1",
+    "three": "^0.172.0"
   }
 }
