@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import * as THREE from 'three';
-import {ArrowLeft,RotateCcw,Move3D,Gamepad2,ChartNoAxesCombined,ExternalLink} from 'lucide-react';
+import {ArrowLeft,RotateCcw,Move3D,Gamepad2,Activity,ExternalLink} from 'lucide-react';
 import './robot-studio.css';
 
 function RobotStudio(){
