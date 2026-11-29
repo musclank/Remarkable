@@ -1,12 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import * as THREE from 'three';
-import {ArrowLeft,RotateCcw,Move3D,Gamepad2} from 'lucide-react';
+import {ArrowLeft,RotateCcw,Move3D,Gamepad2,ChartNoAxesCombined,ExternalLink} from 'lucide-react';
 import './robot-studio.css';
 
 function RobotStudio(){
- const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
- const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false);
+ const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),holoRef=useRef(null),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
+ const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false),[holoOpen,setHoloOpen]=useState(false);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#080e14');scene.fog=new THREE.Fog('#080e14',13,34);
@@ -137,14 +137,42 @@ function RobotStudio(){
   }
   // Small back pack and antenna
   box(group,.48,.48,.28,dark,0,1.63,-.36);box(group,.34,.34,.08,metal,0,1.65,-.53);box(group,.2,.12,.04,lime,0,1.78,-.59);sphere(group,.055,brass,0,1.89,-.5);
+  // DexScreener market hologram projected from the robot's right palm
+  const rightArm=arms.find(a=>a.side===1);
+  const holo=new THREE.Group();holo.position.set(0,-.67,.48);holo.rotation.x=-.12;holo.scale.setScalar(.001);holo.visible=false;
+  rightArm.elbow.add(holo);holoRef.current=holo;
+  const holoPanelMat=new THREE.MeshBasicMaterial({color:0x071b27,transparent:true,opacity:.78,side:THREE.DoubleSide,depthWrite:false});
+  const holoPanel=new THREE.Mesh(new THREE.PlaneGeometry(1.48,.92),holoPanelMat);holoPanel.position.set(0,.48,0);holo.add(holoPanel);
+  const holoEdgeMat=new THREE.LineBasicMaterial({color:0x58e7ff,transparent:true,opacity:.9});
+  const edgePts=[[-.74,.94,.012],[.74,.94,.012],[.74,.02,.012],[-.74,.02,.012],[-.74,.94,.012]].map(p=>new THREE.Vector3(...p));
+  holo.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edgePts),holoEdgeMat));
+  const holoCanvas=document.createElement('canvas');holoCanvas.width=768;holoCanvas.height=480;const hc=holoCanvas.getContext('2d');
+  hc.fillStyle='#061723';hc.fillRect(0,0,768,480);hc.strokeStyle='#1c5364';hc.lineWidth=2;hc.strokeRect(12,12,744,456);
+  hc.fillStyle='#58e7ff';hc.font='bold 32px monospace';hc.fillText('DEXSCREENER',34,58);
+  hc.fillStyle='#a8c6d3';hc.font='18px monospace';hc.fillText('MARKET HOLOGRAM  /  LIVE DATA',34,92);
+  hc.strokeStyle='#236173';hc.beginPath();hc.moveTo(34,112);hc.lineTo(734,112);hc.stroke();
+  hc.fillStyle='#d7f6ff';hc.font='bold 23px monospace';hc.fillText('MARKET RADAR',34,153);
+  hc.fillStyle='#79a9bb';hc.font='17px monospace';hc.fillText('Select a token on REMARKABLE',34,186);
+  hc.fillText('to inspect its live pair data.',34,214);
+  hc.strokeStyle='#2e7488';hc.lineWidth=2;hc.beginPath();for(let i=0;i<18;i++){const x=38+i*39,y=340-Math.sin(i*.68)*40-(i*4);if(i===0)hc.moveTo(x,y);else hc.lineTo(x,y)}hc.stroke();
+  hc.fillStyle='#58e7ff';hc.font='18px monospace';hc.fillText('LIVE MARKET FEED',34,420);
+  hc.fillStyle='#7a9eae';hc.font='15px monospace';hc.fillText('dexscreener.com',34,448);
+  const holoTexture=new THREE.CanvasTexture(holoCanvas);holoTexture.colorSpace=THREE.SRGBColorSpace;
+  const holoScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.42,.89),new THREE.MeshBasicMaterial({map:holoTexture,transparent:true,opacity:.96,side:THREE.DoubleSide,depthWrite:false}));
+  holoScreen.position.set(0,.48,.015);holo.add(holoScreen);
+  const holoGridMat=new THREE.LineBasicMaterial({color:0x38bfe8,transparent:true,opacity:.24});
+  for(let i=1;i<7;i++){const x=-.68+i*.195;const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,.05,.02),new THREE.Vector3(x,.9,.02)]),holoGridMat);holo.add(line)}
+  const holoGlow=new THREE.PointLight(0x43dfff,1.8,2.5);holoGlow.position.set(0,.5,.2);holo.add(holoGlow);
+  const holoBeamMat=new THREE.MeshBasicMaterial({color:0x58e7ff,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});
+  const holoBeam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.13,.38,16,1,true),holoBeamMat);holoBeam.position.set(0,-.08,0);holoBeam.rotation.x=Math.PI/2;holo.add(holoBeam);
   // Scale and initial placement
   group.scale.setScalar(1.05);group.position.set(0,0,0);
   const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};
   const observer=new ResizeObserver(resize);observer.observe(host);
   const clock=new THREE.Clock();let frame=0;
-  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=-d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
+  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
    if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speedRef.current;}
-   const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
+   if(holoRef.current){const h=holoRef.current;const target=holoOpen?1:0;h.scale.setScalar(THREE.MathUtils.damp(h.scale.x,target,10,dt));h.rotation.z=Math.sin(clock.elapsedTime*1.3)*.025;if(holoOpen)h.position.y=-.67+Math.sin(clock.elapsedTime*2)*.025;else h.position.y=-.67;}const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=active?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=active?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
    torso.rotation.z=active?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=active?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
    camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
@@ -155,13 +183,13 @@ function RobotStudio(){
  const reset=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false);if(robot.current){robot.current.position.set(0,0,0);robot.current.rotation.set(0,0,0)}};
  const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
  const moveJoy=e=>{const rect=e.currentTarget.getBoundingClientRect();const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),max=rect.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));const x=dx*k/max,y=dy*k/max;drive.current={x,y};setJoystick({x:x*34,y:y*34});setMoving(Math.hypot(x,y)>.06)};
- const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};
+ const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};\n const toggleHolo=()=>{const next=!holoOpen;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
  return <div className="robot-app">
  <header className="robot-topbar"><a className="robot-back" href="/"><ArrowLeft size={16}/> REMARKABLE</a><span className="robot-top-label"><Move3D size={15}/> ROBOT STUDIO <i>3D CONTROL</i></span><button className="robot-reset" onClick={reset}><RotateCcw size={15}/> Reset</button></header>
  <main className="robot-drive-page"><section className="robot-drive-heading"><div><div className="robot-eyebrow"><span/> REAL-TIME ROBOT SIMULATOR</div><h1>Take <em>control.</em></h1><p>A fully 3D mechanical robot. Drive it around the space using the on-screen joystick, or use WASD / arrow keys.</p></div><label className="robot-speed">SPEED <b>{speed.toFixed(1)}x</b><input type="range" min=".4" max="2.5" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label></section>
  <section className="robot-game-area"><div className="robot-three-view" ref={mount}><div className="robot-three-loading">INITIALIZING 3D ROBOT…</div><div className="robot-three-status"><span className={moving?'active':''}/> {moving?'ROBOT MOVING':'READY · JOYSTICK CONNECTED'}</div></div>
- <div className="robot-drive-overlay"><div className="robot-joystick-label"><Gamepad2 size={15}/> VIRTUAL JOYSTICK <small>HOLD + DRAG</small></div><div className="robot-joystick" onPointerDown={startJoy} onPointerMove={e=>{if(e.buttons)moveJoy(e)}} onPointerUp={stopJoy} onPointerCancel={stopJoy} onLostPointerCapture={stopJoy}><div className="robot-joy-ring"/><div className="robot-joy-knob" style={{transform:'translate('+joystick.x+'px,'+joystick.y+'px)'}}/><span className="joy-up">▲</span><span className="joy-down">▼</span><span className="joy-left">◀</span><span className="joy-right">▶</span></div><div className="robot-drive-hint">DRAG TO WALK</div></div>
- <div className="robot-drive-help"><span><b>W A S D</b> / ARROWS <i>Move</i></span><span><b>JOYSTICK</b> <i>Mobile control</i></span><span><b>3D VIEW</b> <i>Follow camera</i></span></div></section></main>
+ <div className="robot-drive-overlay"><div className="robot-joystick-label"><Gamepad2 size={15}/> VIRTUAL JOYSTICK <small>HOLD + DRAG</small></div><div className="robot-joystick" onPointerDown={startJoy} onPointerMove={e=>{if(e.buttons)moveJoy(e)}} onPointerUp={stopJoy} onPointerCancel={stopJoy} onLostPointerCapture={stopJoy}><div className="robot-joy-ring"/><div className="robot-joy-knob" style={{transform:'translate('+joystick.x+'px,'+joystick.y+'px)'}}/><span className="joy-up">▲</span><span className="joy-down">▼</span><span className="joy-left">◀</span><span className="joy-right">▶</span></div><div className="robot-drive-hint">DRAG TO WALK</div><button className={"robot-holo-button "+(holoOpen?"active":"")} onClick={toggleHolo}><ChartNoAxesCombined size={15}/>{holoOpen?"Close market hologram":"Open DexScreener hologram"}</button><a className="robot-holo-link" href="https://dexscreener.com/" target="_blank" rel="noreferrer"><ExternalLink size={12}/> Open DexScreener</a></div>
+ <div className="robot-drive-help"><span><b>W A S D</b> / ARROWS <i>Move</i></span><span><b>JOYSTICK</b> <i>Mobile control</i></span><span><b>HOLOGRAM</b> <i>Market from hand</i></span></div></section></main>
  <footer className="robot-footer"><span>REMARKABLE / ROBOT STUDIO</span><span>THREE.JS · INTERACTIVE SIMULATION</span></footer></div>
 }
 createRoot(document.getElementById('robot-root')).render(<RobotStudio/>);
