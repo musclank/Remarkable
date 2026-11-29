@@ -30,40 +30,111 @@ function RobotStudio(){
   box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.13,.13,.08,new THREE.MeshStandardMaterial({color:'#ff7b28'}),-.12,.78,.37);box(torso,.17,.13,.08,lime,.02,.64,.37);box(torso,.21,.12,.08,lime,.11,.52,.37);box(torso,.56,.06,.08,new THREE.MeshStandardMaterial({color:'#279de0'}),0,.39,.37);
   box(torso,.6,.045,.06,lime,0,.35,.34);box(torso,.34,.08,.08,metal,0,.98,.02);
   for(let s of [-1,1]){cyl(torso,.055,.055,.18,metal,s*.36,.18,.1);sphere(torso,.07,lime,s*.36,.18,.2);}
-  // Head and neck
-  const neck=cyl(group,.12,.15,.22,dark,0,1.9,0);const head=new THREE.Group();head.position.set(0,2.1,0);group.add(head);
-  box(head,.82,.68,.48,lime,0,0,0);box(head,.62,.08,.54,new THREE.MeshStandardMaterial({color:'#e45b3c',metalness:.45,roughness:.3}),0,.22,.04);
-  for(let side of [-1,1]){box(head,.34,.34,.07,new THREE.MeshStandardMaterial({color:'#e45b3c',metalness:.45,roughness:.3}),side*.21,-.04,.29);box(head,.23,.24,.075,metal,side*.21,-.04,.33);box(head,.1,.22,.08,black,side*.21+.055,-.04,.37);for(let bx of [-1,1])sphere(head,.025,metal,side*.21+bx*.13,.09,.37);}
-  box(head,.5,.055,.07,black,0,-.27,.28);box(head,.16,.14,.16,dark,0,.39,-.04);
-  for(let side of [-1,1]){cyl(head,.22,.22,.18,metal,side*.47,-.02,0,24);cyl(head,.17,.17,.2,dark,side*.52,-.02,0,24);}
-  // Arms with shoulder/elbow pivots and articulated forearms
-  const arms=[];
-  for(let s of [-1,1]){
-   const pivot=new THREE.Group();pivot.position.set(s*.62,1.92,0);group.add(pivot);
-   sphere(pivot,.22,metal,0,0,0);cyl(pivot,.13,.14,.42,dark,0,-.27,0);
-   box(pivot,.24,.32,.27,metal,0,-.28,.02);box(pivot,.18,.05,.29,lime,0,-.18,.16);
-   const elbow=new THREE.Group();elbow.position.y=-.48;pivot.add(elbow);sphere(elbow,.15,dark,0,0,0);cyl(elbow,.105,.12,.36,metal,0,-.22,0);
-   box(elbow,.2,.25,.22,dark,0,-.23,.02);box(elbow,.17,.05,.24,lime,0,-.2,.14);
-   const hand=box(elbow,.19,.16,.22,metal,0,-.46,.04);for(let i=-1;i<=1;i++)box(elbow,.045,.13,.05,dark,i*.065,-.57,.13);
-   arms.push({pivot,elbow,side:s});
+  // Neck, stepped green head shell and oversized red framed eyes, matching the reference
+  cyl(group,.16,.19,.24,dark,0,1.93,0,28);
+  const head=new THREE.Group();head.position.set(0,2.13,0);group.add(head);
+  const greenShell=new THREE.MeshStandardMaterial({color:'#35b83f',metalness:.38,roughness:.34});
+  const redFrame=new THREE.MeshStandardMaterial({color:'#e95e43',metalness:.48,roughness:.31});
+  const ivory=new THREE.MeshStandardMaterial({color:'#e9d9c2',metalness:.22,roughness:.52});
+  const screen=new THREE.MeshStandardMaterial({color:'#07090b',metalness:.2,roughness:.17});
+  const brass=new THREE.MeshStandardMaterial({color:'#9b6b32',metalness:.82,roughness:.25});
+  box(head,1.12,.78,.62,greenShell,0,0,0);
+  // stepped crown silhouette and lower cheek plates
+  box(head,.58,.16,.64,greenShell,-.25,.45,0);box(head,.44,.13,.64,greenShell,.34,.43,0);
+  box(head,.24,.18,.64,greenShell,-.49,.34,0);box(head,.26,.18,.64,greenShell,.48,.34,0);
+  box(head,.96,.13,.64,greenShell,0,-.39,0);
+  box(head,.21,.19,.07,screen,-.27,.27,.34);box(head,.21,.13,.07,screen,.43,-.18,.34);
+  // two thick, weathered red eye bezels with cream/black split lenses
+  for(const side of [-1,1]){
+    const x=side*.27;
+    box(head,.43,.43,.12,redFrame,x,-.04,.36);
+    box(head,.33,.33,.035,ivory,x,-.04,.432);
+    box(head,.14,.29,.025,screen,x+side*.065,-.04,.46);
+    // bezel screws and tiny wear marks
+    for(const bx of [-1,1])for(const by of [-1,1])sphere(head,.018,brass,x+bx*.17,-.04+by*.17,.435);
+    box(head,.08,.09,.04,greenShell,x,-.3,.43);
   }
-  // Legs with hips, knee joints and broad feet
+  box(head,.88,.055,.08,screen,0,-.31,.35);
+  // circular mechanical ear housings on both sides
+  for(const side of [-1,1]){
+    cyl(head,.25,.25,.2,ivory,side*.58,-.02,0,32);
+    cyl(head,.19,.19,.22,brass,side*.65,-.02,0,32);
+    cyl(head,.13,.13,.24,dark,side*.69,-.02,0,32);
+    cyl(head,.075,.075,.245,brass,side*.71,-.02,0,24);
+  }
+  // brass antenna and glossy green ball
+  cyl(head,.035,.045,.42,brass,-.43,.69,0,16).rotation.z=-.13;
+  sphere(head,.095,new THREE.MeshStandardMaterial({color:'#279b3a',metalness:.42,roughness:.16}),-.46,.92,0);
+  box(head,.5,.06,.07,dark,0,-.46,.18);
+  // Chunky cream-and-green plated arms with articulated mechanical joints and five fingers
+  const arms=[];
+  for(let side of [-1,1]){
+    const pivot=new THREE.Group();pivot.position.set(side*.67,1.84,0);group.add(pivot);
+    sphere(pivot,.22,dark,0,0,0);
+    const shoulder=box(pivot,.38,.38,.38,ivory,0,-.04,.02);shoulder.rotation.z=side*-.16;
+    box(pivot,.23,.25,.12,lime,side*-.03,-.04,.23);
+    for(let i=0;i<4;i++)sphere(pivot,.022,brass,side*.12+(i%2)*.08,-.16+Math.floor(i/2)*.22,.22);
+    cyl(pivot,.13,.14,.23,dark,0,-.29,0,24);
+    const elbow=new THREE.Group();elbow.position.y=-.42;pivot.add(elbow);
+    sphere(elbow,.15,brass,0,0,0);cyl(elbow,.12,.12,.12,dark,0,0,.02,24);
+    box(elbow,.29,.42,.3,ivory,0,-.24,.02);
+    box(elbow,.19,.29,.075,lime,0,-.22,.19);
+    for(let n=0;n<3;n++)box(elbow,.035,.24,.04,dark,(n-1)*.075,-.25,.235);
+    cyl(elbow,.105,.105,.16,dark,0,-.48,.02,20);
+    // palm, five articulated digits, rounded green fingertip caps
+    box(elbow,.25,.19,.12,ivory,0,-.58,.12);
+    box(elbow,.12,.09,.055,lime,0,-.58,.19);
+    for(let f=0;f<4;f++){
+      const fx=(f-1.5)*.065, length=f===0||f===3?.14:.19;
+      box(elbow,.047,length,.055,ivory,fx,-.73,.13);
+      sphere(elbow,.034,lime,fx,-.73-length*.55,.14);
+    }
+    box(elbow,.065,.15,.06,ivory,side*.16,-.61,.13).rotation.z=side*.65;
+    sphere(elbow,.038,lime,side*.21,-.68,.15);
+    arms.push({pivot,elbow,side});
+  }
+  // Short mechanical legs above two large tank-track feet like the supplied robot
   const legs=[];
-  for(let s of [-1,1]){
-   const hip=new THREE.Group();hip.position.set(s*.25,.91,0);group.add(hip);sphere(hip,.15,dark,0,0,0);
-   box(hip,.28,.48,.32,metal,0,-.27,0);box(hip,.2,.08,.34,lime,0,-.19,.18);
-   const knee=new THREE.Group();knee.position.y=-.52;hip.add(knee);sphere(knee,.14,metal,0,0,0);box(knee,.23,.42,.27,dark,0,-.22,0);
-   box(knee,.13,.24,.3,metal,0,-.23,.05);const foot=box(knee,.48,.2,.58,black,0,-.48,.11);box(knee,.34,.06,.4,lime,0,-.42,.28);for(let wheel=-1;wheel<=1;wheel++){cyl(knee,.13,.13,.12,dark,wheel*.14,-.49,.16,20);cyl(knee,.075,.075,.13,metal,wheel*.14,-.49,.16,20)}
-   legs.push({hip,knee,side:s});
+  for(let side of [-1,1]){
+    const hip=new THREE.Group();hip.position.set(side*.28,.93,0);group.add(hip);
+    sphere(hip,.16,dark,0,0,0);cyl(hip,.12,.12,.18,brass,0,-.02,.02,24);
+    box(hip,.28,.34,.3,ivory,0,-.22,0);
+    box(hip,.2,.22,.09,lime,0,-.21,.17);
+    const knee=new THREE.Group();knee.position.y=-.4;hip.add(knee);
+    sphere(knee,.14,dark,0,0,0);cyl(knee,.11,.11,.18,brass,0,0,.02,24);
+    box(knee,.25,.24,.25,ivory,0,-.14,0);
+    // tread pod: rubber belt loop, bronze road wheels and repeated tread blocks
+    const pod=new THREE.Group();pod.position.set(0,-.55,.08);knee.add(pod);
+    box(pod,.54,.42,.68,black,0,0,0);
+    for(const zside of [-1,1]){
+      const belt=new THREE.Mesh(new THREE.TorusGeometry(.235,.055,10,40),black);
+      belt.scale.set(1.0,1.42,1);belt.position.set(side*.17,0,zside*.27);belt.rotation.y=Math.PI/2;pod.add(belt);
+      // wheel hubs visible on each outside face
+      for(const wx of [-.16,.16]){
+        cyl(pod,.145,.145,.075,dark,side*.29,wx,zside*.29,24).rotation.z=Math.PI/2;
+        cyl(pod,.09,.09,.08,brass,side*.335,wx,zside*.29,24).rotation.z=Math.PI/2;
+        cyl(pod,.035,.035,.085,dark,side*.36,wx,zside*.29,16).rotation.z=Math.PI/2;
+      }
+      // small raised rubber cleats around the belt perimeter
+      for(let i=0;i<18;i++){
+        const a=i*Math.PI*2/18, px=Math.cos(a)*.235, py=Math.sin(a)*.235;
+        const cleat=box(pod,.075,.045,.07,dark,px,py,zside*.31,.01);
+        cleat.rotation.z=a;
+      }
+    }
+    box(pod,.36,.05,.48,ivory,0,.23,.02);
+    box(pod,.22,.13,.27,lime,0,.26,.1);
+    for(let n=0;n<4;n++)sphere(pod,.018,brass,(n-1.5)*.075,.29,.22);
+    legs.push({hip,knee,side});
   }
   // Small back pack and antenna
-  box(group,.52,.55,.22,dark,0,1.65,-.32);box(group,.32,.34,.06,metal,0,1.68,-.45);sphere(group,.07,lime,0,1.88,-.47);
+  box(group,.48,.48,.28,dark,0,1.63,-.36);box(group,.34,.34,.08,metal,0,1.65,-.53);box(group,.2,.12,.04,lime,0,1.78,-.59);sphere(group,.055,brass,0,1.89,-.5);
   // Scale and initial placement
   group.scale.setScalar(1.05);group.position.set(0,0,0);
   const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};
   const observer=new ResizeObserver(resize);observer.observe(host);
   const clock=new THREE.Clock();let frame=0;
-  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
+  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=-d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
    if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speedRef.current;}
    const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=active?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=active?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
