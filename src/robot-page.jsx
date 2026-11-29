@@ -30,6 +30,15 @@ function RobotStudio(){
   box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.13,.13,.08,new THREE.MeshStandardMaterial({color:'#ff7b28'}),-.12,.78,.37);box(torso,.17,.13,.08,lime,.02,.64,.37);box(torso,.21,.12,.08,lime,.11,.52,.37);box(torso,.56,.06,.08,new THREE.MeshStandardMaterial({color:'#279de0'}),0,.39,.37);
   box(torso,.6,.045,.06,lime,0,.35,.34);box(torso,.34,.08,.08,metal,0,.98,.02);
   for(let s of [-1,1]){cyl(torso,.055,.055,.18,metal,s*.36,.18,.1);sphere(torso,.07,lime,s*.36,.18,.2);}
+  // Chest panel finishing, fasteners and lower cream service hatch
+  const chestRim=new THREE.MeshStandardMaterial({color:'#6a5846',metalness:.72,roughness:.34});
+  box(torso,.66,.48,.045,chestRim,0,.59,.31);
+  box(torso,.62,.44,.045,dark,0,.59,.34);
+  for(const sx of [-1,1])for(const sy of [-1,1])sphere(torso,.022,metal,sx*.29,.59+sy*.19,.38);
+  box(torso,.5,.12,.065,metal,0,.13,.31);
+  box(torso,.16,.055,.07,black,0,.13,.36);
+  for(let vent=0;vent<4;vent++)box(torso,.025,.12,.025,black,-.3+vent*.07,.28,.29);
+
   // Neck, stepped green head shell and oversized red framed eyes, matching the reference
   cyl(group,.16,.19,.24,dark,0,1.93,0,28);
   const head=new THREE.Group();head.position.set(0,2.13,0);group.add(head);
@@ -106,20 +115,19 @@ function RobotStudio(){
     // tread pod: rubber belt loop, bronze road wheels and repeated tread blocks
     const pod=new THREE.Group();pod.position.set(0,-.55,.08);knee.add(pod);
     box(pod,.54,.42,.68,black,0,0,0);
-    for(const zside of [-1,1]){
-      const belt=new THREE.Mesh(new THREE.TorusGeometry(.235,.055,10,40),black);
-      belt.scale.set(1.0,1.42,1);belt.position.set(side*.17,0,zside*.27);belt.rotation.y=Math.PI/2;pod.add(belt);
-      // wheel hubs visible on each outside face
-      for(const wx of [-.16,.16]){
-        cyl(pod,.145,.145,.075,dark,side*.29,wx,zside*.29,24).rotation.z=Math.PI/2;
-        cyl(pod,.09,.09,.08,brass,side*.335,wx,zside*.29,24).rotation.z=Math.PI/2;
-        cyl(pod,.035,.035,.085,dark,side*.36,wx,zside*.29,16).rotation.z=Math.PI/2;
+    for(const beltSide of [-1,1]){
+      const bx=beltSide*.245;
+      const belt=new THREE.Mesh(new THREE.TorusGeometry(.205,.055,10,40),black);
+      belt.scale.set(1,1.42,1);belt.position.set(bx,0,0);belt.rotation.y=Math.PI/2;pod.add(belt);
+      for(const wy of [-.12,.12]){
+        cyl(pod,.135,.135,.075,dark,beltSide*.29,wy,0,24).rotation.z=Math.PI/2;
+        cyl(pod,.085,.085,.08,metal,beltSide*.335,wy,0,24).rotation.z=Math.PI/2;
+        cyl(pod,.032,.032,.085,dark,beltSide*.36,wy,0,16).rotation.z=Math.PI/2;
       }
-      // small raised rubber cleats around the belt perimeter
-      for(let i=0;i<18;i++){
-        const a=i*Math.PI*2/18, px=Math.cos(a)*.235, py=Math.sin(a)*.235;
-        const cleat=box(pod,.075,.045,.07,dark,px,py,zside*.31,.01);
-        cleat.rotation.z=a;
+      for(let i=0;i<20;i++){
+        const a=i*Math.PI*2/20, py=Math.sin(a)*.205, pz=Math.cos(a)*.29;
+        const cleat=box(pod,.07,.045,.07,dark,beltSide*.305,py,pz,.01);
+        cleat.rotation.x=a;
       }
     }
     box(pod,.36,.05,.48,ivory,0,.23,.02);
