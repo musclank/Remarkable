@@ -5,7 +5,7 @@ import {ArrowLeft,RotateCcw,Move3D,Gamepad2} from 'lucide-react';
 import './robot-studio.css';
 
 function RobotStudio(){
- const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),walk=useRef(0),keys=useRef({});
+ const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
  const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
@@ -18,7 +18,7 @@ function RobotStudio(){
   const green=new THREE.PointLight(0xb5ff6d,2,8);green.position.set(0,2.5,2);scene.add(green);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:'#111b22',metalness:.25,roughness:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
   const grid=new THREE.GridHelper(50,50,'#354b46','#1b2b30');grid.position.y=.005;scene.add(grid);
-  const metal=new THREE.MeshStandardMaterial({color:'#8799a5',metalness:.82,roughness:.28}),dark=new THREE.MeshStandardMaterial({color:'#263641',metalness:.7,roughness:.38}),black=new THREE.MeshStandardMaterial({color:'#0c151c',metalness:.4,roughness:.4}),lime=new THREE.MeshStandardMaterial({color:'#b5ff6d',emissive:'#5c9d2d',emissiveIntensity:1.2,metalness:.35,roughness:.25}),glass=new THREE.MeshStandardMaterial({color:'#8de9ff',emissive:'#2aa5c8',emissiveIntensity:1.8,metalness:.35,roughness:.15});
+  const metal=new THREE.MeshStandardMaterial({color:'#e5d2b4',metalness:.58,roughness:.36}),dark=new THREE.MeshStandardMaterial({color:'#302b3c',metalness:.72,roughness:.3}),black=new THREE.MeshStandardMaterial({color:'#111319',metalness:.48,roughness:.35}),lime=new THREE.MeshStandardMaterial({color:'#2dbb45',emissive:'#176b25',emissiveIntensity:.55,metalness:.32,roughness:.28}),glass=new THREE.MeshStandardMaterial({color:'#111319',metalness:.3,roughness:.18});
   const group=new THREE.Group();scene.add(group);robot.current=group;
   const mat=(m)=>m;const box=(parent,w,h,d,m,x,y,z,bevel=.05)=>{const geo=new THREE.BoxGeometry(w,h,d);const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
   const sphere=(parent,r,m,x,y,z,scale)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);mesh.position.set(x,y,z);if(scale)mesh.scale.set(...scale);mesh.castShadow=true;parent.add(mesh);return mesh};
@@ -26,7 +26,7 @@ function RobotStudio(){
   // Lower body and torso
   const pelvis=box(group,.7,.36,.42,dark,0,1.05,0);box(group,.48,.13,.44,metal,0,1.25,0);
   const torso=new THREE.Group();torso.position.y=1.28;group.add(torso);
-  box(torso,.92,.95,.5,metal,0,.52,0);box(torso,.78,.75,.53,dark,0,.53,.025);
+  box(torso,.92,.95,.5,dark,0,.52,0);box(torso,.78,.75,.53,dark,0,.53,.025);
   box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.2,.2,.08,lime,0,.64,.37);
   box(torso,.6,.045,.06,lime,0,.35,.34);box(torso,.34,.08,.08,metal,0,.98,.02);
   for(let s of [-1,1]){cyl(torso,.055,.055,.18,metal,s*.36,.18,.1);sphere(torso,.07,lime,s*.36,.18,.2);}
@@ -52,7 +52,7 @@ function RobotStudio(){
    const hip=new THREE.Group();hip.position.set(s*.25,.91,0);group.add(hip);sphere(hip,.15,dark,0,0,0);
    box(hip,.28,.48,.32,metal,0,-.27,0);box(hip,.2,.08,.34,lime,0,-.19,.18);
    const knee=new THREE.Group();knee.position.y=-.52;hip.add(knee);sphere(knee,.14,metal,0,0,0);box(knee,.23,.42,.27,dark,0,-.22,0);
-   box(knee,.13,.24,.3,metal,0,-.23,.05);const foot=box(knee,.36,.16,.52,black,0,-.48,.11);box(knee,.28,.045,.38,lime,0,-.42,.28);
+   box(knee,.13,.24,.3,metal,0,-.23,.05);const foot=box(knee,.48,.2,.58,black,0,-.48,.11);box(knee,.34,.06,.4,lime,0,-.42,.28);for(let wheel=-1;wheel<=1;wheel++){cyl(knee,.13,.13,.12,dark,wheel*.14,-.49,.16,20);cyl(knee,.075,.075,.13,metal,wheel*.14,-.49,.16,20)}
    legs.push({hip,knee,side:s});
   }
   // Small back pack and antenna
@@ -62,15 +62,15 @@ function RobotStudio(){
   const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};
   const observer=new ResizeObserver(resize);observer.observe(host);
   const clock=new THREE.Clock();let frame=0;
-  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=-d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
-   if(active){group.position.x+=nx*dt*2.1*speed;group.position.z+=nz*dt*2.1*speed;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speed;}
+  const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
+   if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speedRef.current;}
    const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=active?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=active?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
    torso.rotation.z=active?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=active?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
    camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
   };animate();
   return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.dispose();host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})};
- },[speed]);
+ },[]);
  useEffect(()=>{const down=e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.current[k.replace('arrow','')]=true;keys.current[k]=true;e.preventDefault()}};const up=e=>{const k=e.key.toLowerCase();keys.current[k]=false;keys.current[k.replace('arrow','')]=false};window.addEventListener('keydown',down);window.addEventListener('keyup',up);return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up)}},[]);
  const reset=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false);if(robot.current){robot.current.position.set(0,0,0);robot.current.rotation.set(0,0,0)}};
  const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
