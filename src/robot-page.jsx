@@ -11,7 +11,7 @@ function RobotStudio(){
   const host=mount.current;if(!host)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#080e14');scene.fog=new THREE.Fog('#080e14',13,34);
   const camera=new THREE.PerspectiveCamera(35,host.clientWidth/host.clientHeight,.1,100);camera.position.set(5,4.2,8);camera.lookAt(0,1.2,0);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);host.querySelector('.robot-three-loading')?.remove();
   scene.add(new THREE.HemisphereLight(0xc8e4ff,0x1a241b,2.1));
   const key=new THREE.DirectionalLight(0xfff0d6,3.5);key.position.set(4,8,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
   const rim=new THREE.DirectionalLight(0x72cfff,2.4);rim.position.set(-5,4,-4);scene.add(rim);
@@ -26,7 +26,7 @@ function RobotStudio(){
   // Lower body and torso
   const pelvis=box(group,.7,.36,.42,dark,0,1.05,0);box(group,.48,.13,.44,metal,0,1.25,0);
   const torso=new THREE.Group();torso.position.y=1.28;group.add(torso);
-  box(torso,.92,.95,.5,dark,0,.52,0);box(torso,.78,.75,.53,dark,0,.53,.025);
+  const torsoShell=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.28,8,20),dark);torsoShell.position.set(0,.52,0);torsoShell.scale.set(1.18,1.05,.72);torsoShell.castShadow=true;torsoShell.receiveShadow=true;torso.add(torsoShell);
   box(torso,.56,.4,.08,black,0,.62,.31);box(torso,.13,.13,.08,new THREE.MeshStandardMaterial({color:'#ff7b28'}),-.12,.78,.37);box(torso,.17,.13,.08,lime,.02,.64,.37);box(torso,.21,.12,.08,lime,.11,.52,.37);box(torso,.56,.06,.08,new THREE.MeshStandardMaterial({color:'#279de0'}),0,.39,.37);
   box(torso,.6,.045,.06,lime,0,.35,.34);box(torso,.34,.08,.08,metal,0,.98,.02);
   for(let s of [-1,1]){cyl(torso,.055,.055,.18,metal,s*.36,.18,.1);sphere(torso,.07,lime,s*.36,.18,.2);}
