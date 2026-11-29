@@ -5,8 +5,8 @@ import {ArrowLeft,RotateCcw,Move3D,Gamepad2,Activity,ExternalLink} from 'lucide-
 import './robot-studio.css';
 
 function RobotStudio(){
- const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),holoRef=useRef(null),holoOpenRef=useRef(false),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
- const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false),[holoOpen,setHoloOpen]=useState(false);
+ const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),holoRef=useRef(null),holoOpenRef=useRef(false),transformRef=useRef(false),transformProgress=useRef(0),tankFormRef=useRef(null),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
+ const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false),[holoOpen,setHoloOpen]=useState(false),[transformed,setTransformed]=useState(false);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#080e14');scene.fog=new THREE.Fog('#080e14',13,34);
@@ -165,6 +165,39 @@ function RobotStudio(){
   const holoGlow=new THREE.PointLight(0x43dfff,1.8,2.5);holoGlow.position.set(0,.5,.2);holo.add(holoGlow);
   const holoBeamMat=new THREE.MeshBasicMaterial({color:0x58e7ff,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});
   const holoBeam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.13,.38,16,1,true),holoBeamMat);holoBeam.position.set(0,-.08,0);holoBeam.rotation.x=Math.PI/2;holo.add(holoBeam);
+  // Transformable combat tank form: armored hull, rotating turret, cannon and tracks
+  const robotParts=[...group.children];
+  const tankForm=new THREE.Group();tankForm.visible=false;group.add(tankForm);
+  const tankHull=box(tankForm,1.18,.48,1.42,dark,0,.67,0,.08);
+  box(tankForm,1.02,.22,1.12,metal,0,.96,-.04,.06);
+  box(tankForm,.72,.18,.72,black,0,1.13,-.12,.05);
+  box(tankForm,.62,.08,.58,lime,0,1.24,-.12,.03);
+  // Angular front armor and hazard strips
+  const armor=new THREE.MeshStandardMaterial({color:'#7e8a91',metalness:.76,roughness:.3});
+  box(tankForm,.9,.22,.22,armor,0,.58,.69,.04);
+  box(tankForm,.46,.06,.08,lime,0,.7,.81,.02);
+  for(const side of [-1,1]){
+    const track=new THREE.Group();track.position.set(side*.62,.39,0);tankForm.add(track);
+    const belt=new THREE.Mesh(new THREE.BoxGeometry(.26,.62,1.48),black);belt.position.set(0,0,0);belt.castShadow=true;track.add(belt);
+    const outer=new THREE.Mesh(new THREE.BoxGeometry(.08,.48,1.3),dark);outer.position.x=side*.15;outer.castShadow=true;track.add(outer);
+    for(let wheel=0;wheel<5;wheel++){
+      const z=-.52+wheel*.26;
+      const wheelMesh=new THREE.Mesh(new THREE.CylinderGeometry(.145,.145,.12,24),brass);wheelMesh.rotation.z=Math.PI/2;wheelMesh.position.set(side*.19,-.05,z);wheelMesh.castShadow=true;track.add(wheelMesh);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.13,20),metal);hub.rotation.z=Math.PI/2;hub.position.set(side*.2,-.05,z);track.add(hub);
+    }
+    for(let cleat=0;cleat<14;cleat++){const z=-.69+cleat*.106;box(track,.3,.055,.075,dark,0,.31,z,.01);}
+  }
+  const turret=new THREE.Group();turret.position.set(0,1.15,-.08);tankForm.add(turret);
+  const turretBase=cyl(turret,.43,.48,.2,brass,0,0,0,32);
+  const turretBody=box(turret,.82,.38,.72,armor,0,.25,-.03,.09);
+  box(turret,.66,.18,.5,dark,0,.5,-.08,.05);
+  // Long cannon points toward the robot's forward (+Z) direction
+  const cannon=cyl(turret,.105,.14,.92,black,0,.33,.64,24);cannon.rotation.x=Math.PI/2;
+  const muzzle=cyl(turret,.14,.12,.16,metal,0,.33,1.1,24);muzzle.rotation.x=Math.PI/2;
+  box(turret,.22,.09,.18,lime,0,.54,-.28,.03);
+  for(let bolt=0;bolt<4;bolt++)sphere(turret,.025,brass,(bolt%2?1:-1)*.31,.42,-.25+Math.floor(bolt/2)*.36);
+  tankForm.scale.setScalar(.001);
+  const tankFormRef={group:tankForm,robotParts,turret};
   // Scale and initial placement
   group.scale.setScalar(1.05);group.position.set(0,0,0);
   const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};
@@ -172,7 +205,7 @@ function RobotStudio(){
   const clock=new THREE.Clock();let frame=0;
   const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
    if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speedRef.current;}
-   if(holoRef.current){const h=holoRef.current;const target=holoOpenRef.current?1:0;h.scale.setScalar(THREE.MathUtils.damp(h.scale.x,target,10,dt));h.rotation.z=Math.sin(clock.elapsedTime*1.3)*.025;if(holoOpenRef.current)h.position.y=-.67+Math.sin(clock.elapsedTime*2)*.025;else h.position.y=-.67;}const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
+   if(tankFormRef.current){const tf=tankFormRef.current;transformProgress.current=THREE.MathUtils.damp(transformProgress.current,transformRef.current?1:0,4.2,dt);const p=transformProgress.current;tf.robotParts.forEach(o=>o.visible=p<.5);tf.group.visible=p>.001;tf.group.scale.setScalar(Math.max(.001,p));tf.group.rotation.y=Math.sin(p*Math.PI)*.12;tf.turret.rotation.y=Math.sin(clock.elapsedTime*.18)*.035;}if(holoRef.current){const h=holoRef.current;const target=holoOpenRef.current?1:0;h.scale.setScalar(THREE.MathUtils.damp(h.scale.x,target,10,dt));h.rotation.z=Math.sin(clock.elapsedTime*1.3)*.025;if(holoOpenRef.current)h.position.y=-.67+Math.sin(clock.elapsedTime*2)*.025;else h.position.y=-.67;}const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=active?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=active?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
    torso.rotation.z=active?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=active?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
    camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
@@ -184,13 +217,13 @@ function RobotStudio(){
  const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
  const moveJoy=e=>{const rect=e.currentTarget.getBoundingClientRect();const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),max=rect.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));const x=dx*k/max,y=dy*k/max;drive.current={x,y};setJoystick({x:x*34,y:y*34});setMoving(Math.hypot(x,y)>.06)};
  const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};
- const toggleHolo=()=>{const next=!holoOpen;holoOpenRef.current=next;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
+ const toggleTransform=()=>{const next=!transformed;transformRef.current=next;setTransformed(next);if(next){holoOpenRef.current=false;setHoloOpen(false)}};\n const toggleHolo=()=>{if(transformed)return;const next=!holoOpen;holoOpenRef.current=next;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
  return <div className="robot-app">
  <header className="robot-topbar"><a className="robot-back" href="/"><ArrowLeft size={16}/> REMARKABLE</a><span className="robot-top-label"><Move3D size={15}/> ROBOT STUDIO <i>3D CONTROL</i></span><button className="robot-reset" onClick={reset}><RotateCcw size={15}/> Reset</button></header>
  <main className="robot-drive-page"><section className="robot-drive-heading"><div><div className="robot-eyebrow"><span/> REAL-TIME ROBOT SIMULATOR</div><h1>Take <em>control.</em></h1><p>A fully 3D mechanical robot. Drive it around the space using the on-screen joystick, or use WASD / arrow keys.</p></div><label className="robot-speed">SPEED <b>{speed.toFixed(1)}x</b><input type="range" min=".4" max="2.5" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label></section>
  <section className="robot-game-area"><div className="robot-three-view" ref={mount}><div className="robot-three-loading">INITIALIZING 3D ROBOT…</div><div className="robot-three-status"><span className={moving?'active':''}/> {moving?'ROBOT MOVING':'READY · JOYSTICK CONNECTED'}</div></div>
- <div className="robot-drive-overlay"><div className="robot-joystick-label"><Gamepad2 size={15}/> VIRTUAL JOYSTICK <small>HOLD + DRAG</small></div><div className="robot-joystick" onPointerDown={startJoy} onPointerMove={e=>{if(e.buttons)moveJoy(e)}} onPointerUp={stopJoy} onPointerCancel={stopJoy} onLostPointerCapture={stopJoy}><div className="robot-joy-ring"/><div className="robot-joy-knob" style={{transform:'translate('+joystick.x+'px,'+joystick.y+'px)'}}/><span className="joy-up">▲</span><span className="joy-down">▼</span><span className="joy-left">◀</span><span className="joy-right">▶</span></div><div className="robot-drive-hint">DRAG TO WALK</div><button className={"robot-holo-button "+(holoOpen?"active":"")} onClick={toggleHolo}><Activity size={15}/>{holoOpen?"Close market hologram":"Open DexScreener hologram"}</button><a className="robot-holo-link" href="https://dexscreener.com/" target="_blank" rel="noreferrer"><ExternalLink size={12}/> Open DexScreener</a></div>
- <div className="robot-drive-help"><span><b>W A S D</b> / ARROWS <i>Move</i></span><span><b>JOYSTICK</b> <i>Mobile control</i></span><span><b>HOLOGRAM</b> <i>Market from hand</i></span></div></section></main>
+ <div className="robot-drive-overlay"><div className="robot-joystick-label"><Gamepad2 size={15}/> VIRTUAL JOYSTICK <small>HOLD + DRAG</small></div><div className="robot-joystick" onPointerDown={startJoy} onPointerMove={e=>{if(e.buttons)moveJoy(e)}} onPointerUp={stopJoy} onPointerCancel={stopJoy} onLostPointerCapture={stopJoy}><div className="robot-joy-ring"/><div className="robot-joy-knob" style={{transform:'translate('+joystick.x+'px,'+joystick.y+'px)'}}/><span className="joy-up">▲</span><span className="joy-down">▼</span><span className="joy-left">◀</span><span className="joy-right">▶</span></div><div className="robot-drive-hint">DRAG TO WALK</div><button className={"robot-transform-button "+(transformed?"active":"")} onClick={toggleTransform}><Move3D size={15}/>{transformed?"Return to robot":"Transform into combat tank"}</button><button className={"robot-holo-button "+(holoOpen?"active":"")} onClick={toggleHolo}><Activity size={15}/>{holoOpen?"Close market hologram":"Open DexScreener hologram"}</button><a className="robot-holo-link" href="https://dexscreener.com/" target="_blank" rel="noreferrer"><ExternalLink size={12}/> Open DexScreener</a></div>
+ <div className="robot-drive-help"><span><b>W A S D</b> / ARROWS <i>Move</i></span><span><b>JOYSTICK</b> <i>Mobile control</i></span><span><b>TRANSFORM</b> <i>Robot / combat tank</i></span></div></section></main>
  <footer className="robot-footer"><span>REMARKABLE / ROBOT STUDIO</span><span>THREE.JS · INTERACTIVE SIMULATION</span></footer></div>
 }
 createRoot(document.getElementById('robot-root')).render(<RobotStudio/>);
