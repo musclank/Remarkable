@@ -99,3 +99,8 @@ html,body,#robot-root{margin:0;min-height:100%;background:#070b12}body{overflow-
 .robot-holo-button svg{color:#58e7ff;flex:none}.robot-holo-button:hover,.robot-holo-button.active{border-color:#58e7ffb0;background:#10313ded;box-shadow:0 0 24px #58e7ff1e}.robot-holo-button.active{color:#58e7ff}
 .robot-holo-link{display:flex;align-items:center;gap:6px;color:#7195a3;font:9px "IBM Plex Mono",monospace;text-decoration:none}.robot-holo-link:hover{color:#58e7ff}
 @media(max-width:700px){.robot-holo-button{width:194px;padding:11px 10px;font-size:9px}.robot-holo-link{font-size:8px}}
+
+/* Robot-to-combat-tank transformation control */
+.robot-transform-button{display:flex;align-items:center;justify-content:center;gap:8px;width:210px;max-width:calc(100vw - 32px);padding:12px 14px;border:1px solid #b5ff6d55;border-radius:9px;background:linear-gradient(135deg,#202b18ed,#0b141de8);color:#d9ffb8;font:10px "IBM Plex Mono",monospace;letter-spacing:.025em;cursor:pointer;box-shadow:0 5px 24px #0007,inset 0 0 16px #b5ff6d0c;backdrop-filter:blur(12px);transition:background .18s,border-color .18s,box-shadow .18s}
+.robot-transform-button svg{color:#b5ff6d;flex:none}.robot-transform-button:hover,.robot-transform-button.active{border-color:#b5ff6db0;background:#273b20ed;box-shadow:0 0 24px #b5ff6d1e}.robot-transform-button.active{color:var(--acid)}
+@media(max-width:700px){.robot-transform-button{width:194px;padding:11px 10px;font-size:9px}}
