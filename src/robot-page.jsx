@@ -168,9 +168,9 @@ function RobotStudio(){
   const cableEnd=new THREE.Vector3(0,1.68,station.position.z+.12-.67);
   const cableCurve=new THREE.CatmullRomCurve3([
     cableStart,
-    new THREE.Vector3(-.18,1.72,station.position.z-.65),
-    new THREE.Vector3(.12,1.54,station.position.z-.45),
-    new THREE.Vector3(.02,1.66,station.position.z-.38),
+    new THREE.Vector3(station.position.x-.18,1.72,station.position.z-.65),
+    new THREE.Vector3(station.position.x+.12,1.54,station.position.z-.45),
+    new THREE.Vector3(station.position.x+.02,1.66,station.position.z-.38),
     cableEnd
   ]);
   const powerCable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,.065,12,false),black);scene.add(powerCable);
