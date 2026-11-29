@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
-:root{font-family:"Space Grotesk",system-ui,sans-serif;color:#f4f6f2;background:#070b12;--acid:#b5ff6d;--line:rgba(201,222,236,.12);--muted:#8d9aa6}
+html,body,#robot-root{margin:0;min-height:100%;background:#070b12}body{overflow-x:hidden}:root{font-family:"Space Grotesk",system-ui,sans-serif;color:#f4f6f2;background:#070b12;--acid:#b5ff6d;--line:rgba(201,222,236,.12);--muted:#8d9aa6}
 *{box-sizing:border-box}
 .robot-app{min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#17251d 0,#0a1119 43%,#070b12 76%);overflow:hidden;color:#f4f6f2}
 .robot-topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);gap:20px}
@@ -13,7 +13,7 @@
 .robot-intro h1{font:600 clamp(36px,4.3vw,64px)/1.04 "Sora",sans-serif;letter-spacing:-.075em;margin:25px 0 18px}.robot-intro h1 em{color:var(--acid);font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.06em}
 .robot-intro p{font-size:13px;line-height:1.8;color:#919ca7;max-width:32ch}
 .robot-workspace{min-width:0}.robot-view-head{display:flex;justify-content:space-between;gap:10px;color:#8995a0;font:9px "IBM Plex Mono",monospace;letter-spacing:.13em;padding:0 2px 12px}.robot-view-head b{color:#b5ff6d;margin-left:9px;font-weight:500}
-.robot-stage{height:clamp(430px,57vw,650px);max-height:650px;position:relative;overflow:hidden;border:1px solid #b5ff6d1c;border-radius:18px;background:radial-gradient(ellipse at 50% 42%,#1b2a25 0,#101a20 38%,#0b1219 75%);touch-action:pan-y;cursor:grab;isolation:isolate}
+.robot-stage{height:clamp(430px,57vw,650px);max-height:650px;position:relative;overflow:hidden;border:1px solid #b5ff6d1c;border-radius:18px;background:radial-gradient(ellipse at 50% 42%,#1b2a25 0,#101a20 38%,#0b1219 75%);touch-action:none;cursor:grab;isolation:isolate}
 .robot-stage:active{cursor:grabbing}.robot-stage-grid{position:absolute;inset:0;background-image:linear-gradient(#b5ff6d08 1px,transparent 1px),linear-gradient(90deg,#b5ff6d08 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent);transform:perspective(500px) rotateX(12deg) scale(1.35);transform-origin:50% 70%}
 .robot-halo{position:absolute;width:70%;aspect-ratio:1;left:15%;top:12%;border-radius:50%;background:radial-gradient(circle,#b5ff6d0d,transparent 68%);filter:blur(8px)}
 .robot-floor{position:absolute;left:10%;right:10%;bottom:10%;height:1px;background:linear-gradient(90deg,transparent,#b5ff6d50,transparent);box-shadow:0 0 40px #b5ff6d17}
