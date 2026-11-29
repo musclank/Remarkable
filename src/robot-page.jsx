@@ -183,7 +183,7 @@ function RobotStudio(){
    const service=maintenanceRef.current;let serviceWalking=false;
    if(service.active){
     dockState.active=false;const targetX=maintenanceBay.position.x,targetZ=maintenanceBay.position.z+.18;const dx=targetX-group.position.x,dz=targetZ-group.position.z,dist=Math.hypot(dx,dz);
-    if(dist>.12){serviceWalking=true;group.position.x+=dx/Math.max(dist,1)*dt*1.35;group.position.z+=dz/Math.max(dist,1)*dt*1.35;group.rotation.y=THREE.MathUtils.damp(group.rotation.y,Math.atan2(dx,dz),4,dt);walk.current+=dt*7.2}
+    if(dist>.12){serviceWalking=true;group.position.x+=dx/Math.max(dist,1)*dt*1.35*speedRef.current;group.position.z+=dz/Math.max(dist,1)*dt*1.35*speedRef.current;group.rotation.y=THREE.MathUtils.damp(group.rotation.y,Math.atan2(dx,dz),4,dt);walk.current+=dt*7.2}
     else{group.rotation.y=THREE.MathUtils.damp(group.rotation.y,0,3,dt);service.elapsed+=dt;scanBeam.visible=true;scanBeam.position.y=1.15+Math.sin(service.elapsed*1.25)*.62;scanHead.rotation.x=Math.sin(service.elapsed*1.5)*.04;serviceArm.rotation.y=Math.sin(service.elapsed*1.2)*.2;serviceArm.rotation.z=-.18+Math.sin(service.elapsed*1.8)*.12;renderDiagnostics(Math.min(1,service.elapsed/12),true);if(service.elapsed>=12){service.active=false;service.elapsed=0;setMaintenance(false);setDiagnostic(100);scanBeam.visible=false;renderDiagnostics(1,false)}}
    }else{scanBeam.visible=false;serviceArm.rotation.z=THREE.MathUtils.damp(serviceArm.rotation.z,0,3,dt);scanHead.rotation.x=THREE.MathUtils.damp(scanHead.rotation.x,0,3,dt);renderDiagnostics(0,false)}
    if(!active&&!service.active){head.rotation.y=Math.sin(clock.elapsedTime*.55)*.12;head.rotation.x=Math.sin(clock.elapsedTime*.8)*.035;torso.rotation.y=Math.sin(clock.elapsedTime*.4)*.025}else{head.rotation.y=THREE.MathUtils.damp(head.rotation.y,0,4,dt);head.rotation.x=THREE.MathUtils.damp(head.rotation.x,0,4,dt)}
@@ -196,6 +196,7 @@ function RobotStudio(){
   };animate();
   return()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.dispose();host.removeChild(renderer.domElement);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})};
  },[]);
+ useEffect(()=>{speedRef.current=speed},[speed]);
  useEffect(()=>{const down=e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.current[k.replace('arrow','')]=true;keys.current[k]=true;e.preventDefault()}};const up=e=>{const k=e.key.toLowerCase();keys.current[k]=false;keys.current[k.replace('arrow','')]=false};window.addEventListener('keydown',down);window.addEventListener('keyup',up);return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up)}},[]);
  const reset=()=>{chargeStateRef.current.active=false;maintenanceRef.current.active=false;maintenanceRef.current.elapsed=0;setMaintenance(false);setDiagnostic(0);setCharging(false);drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false);if(robot.current){robot.current.position.set(0,0,0);robot.current.rotation.set(0,0,0)}};
  const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
