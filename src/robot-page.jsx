@@ -5,7 +5,7 @@ import {ArrowLeft,RotateCcw,Move3D,Gamepad2,ChartNoAxesCombined,ExternalLink} fr
 import './robot-studio.css';
 
 function RobotStudio(){
- const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),holoRef=useRef(null),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
+ const mount=useRef(null),drive=useRef({x:0,y:0}),robot=useRef(null),holoRef=useRef(null),holoOpenRef=useRef(false),walk=useRef(0),keys=useRef({}),speedRef=useRef(1);
  const [speed,setSpeed]=useState(1),[joystick,setJoystick]=useState({x:0,y:0}),[moving,setMoving]=useState(false),[holoOpen,setHoloOpen]=useState(false);
  useEffect(()=>{
   const host=mount.current;if(!host)return;
@@ -172,7 +172,7 @@ function RobotStudio(){
   const clock=new THREE.Clock();let frame=0;
   const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d;const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=d.y+(keys.current.s?1:0)-(keys.current.w?1:0)+(keys.current.down?1:0)-(keys.current.up?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
    if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speedRef.current;}
-   if(holoRef.current){const h=holoRef.current;const target=holoOpen?1:0;h.scale.setScalar(THREE.MathUtils.damp(h.scale.x,target,10,dt));h.rotation.z=Math.sin(clock.elapsedTime*1.3)*.025;if(holoOpen)h.position.y=-.67+Math.sin(clock.elapsedTime*2)*.025;else h.position.y=-.67;}const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
+   if(holoRef.current){const h=holoRef.current;const target=holoOpenRef.current?1:0;h.scale.setScalar(THREE.MathUtils.damp(h.scale.x,target,10,dt));h.rotation.z=Math.sin(clock.elapsedTime*1.3)*.025;if(holoOpenRef.current)h.position.y=-.67+Math.sin(clock.elapsedTime*2)*.025;else h.position.y=-.67;}const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=active?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=active?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=active?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=active?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
    torso.rotation.z=active?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=active?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
    camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
@@ -183,7 +183,8 @@ function RobotStudio(){
  const reset=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false);if(robot.current){robot.current.position.set(0,0,0);robot.current.rotation.set(0,0,0)}};
  const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
  const moveJoy=e=>{const rect=e.currentTarget.getBoundingClientRect();const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),max=rect.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));const x=dx*k/max,y=dy*k/max;drive.current={x,y};setJoystick({x:x*34,y:y*34});setMoving(Math.hypot(x,y)>.06)};
- const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};\n const toggleHolo=()=>{const next=!holoOpen;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
+ const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};
+ const toggleHolo=()=>{const next=!holoOpen;holoOpenRef.current=next;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
  return <div className="robot-app">
  <header className="robot-topbar"><a className="robot-back" href="/"><ArrowLeft size={16}/> REMARKABLE</a><span className="robot-top-label"><Move3D size={15}/> ROBOT STUDIO <i>3D CONTROL</i></span><button className="robot-reset" onClick={reset}><RotateCcw size={15}/> Reset</button></header>
  <main className="robot-drive-page"><section className="robot-drive-heading"><div><div className="robot-eyebrow"><span/> REAL-TIME ROBOT SIMULATOR</div><h1>Take <em>control.</em></h1><p>A fully 3D mechanical robot. Drive it around the space using the on-screen joystick, or use WASD / arrow keys.</p></div><label className="robot-speed">SPEED <b>{speed.toFixed(1)}x</b><input type="range" min=".4" max="2.5" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label></section>
