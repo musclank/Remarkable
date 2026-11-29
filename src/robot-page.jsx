@@ -114,27 +114,27 @@ function RobotStudio(){
     sphere(knee,.14,dark,0,0,0);cyl(knee,.11,.11,.18,brass,0,0,.02,24);
     box(knee,.25,.24,.25,ivory,0,-.14,0);
     // tread pod: rubber belt loop, bronze road wheels and repeated tread blocks
-    const pod=new THREE.Group();pod.position.set(0,-.55,.08);knee.add(pod);
+    const pod=new THREE.Group();pod.position.set(0,-.55,.08);knee.add(pod);const treadBlocks=[],treadWheels=[];
     box(pod,.54,.42,.68,black,0,0,0);
     for(const beltSide of [-1,1]){
       const bx=beltSide*.245;
       const belt=new THREE.Mesh(new THREE.TorusGeometry(.205,.055,10,40),black);
-      belt.scale.set(1,1.42,1);belt.position.set(bx,0,0);belt.rotation.y=Math.PI/2;pod.add(belt);
+      belt.scale.set(1,1.42,1);belt.position.set(bx,0,0);belt.rotation.y=Math.PI/2;pod.add(belt);treadWheels.push(belt);
       for(const wy of [-.12,.12]){
-        cyl(pod,.135,.135,.075,dark,beltSide*.29,wy,0,24).rotation.z=Math.PI/2;
-        cyl(pod,.085,.085,.08,metal,beltSide*.335,wy,0,24).rotation.z=Math.PI/2;
-        cyl(pod,.032,.032,.085,dark,beltSide*.36,wy,0,16).rotation.z=Math.PI/2;
+        const roadWheel=cyl(pod,.135,.135,.075,dark,beltSide*.29,wy,0,24);roadWheel.rotation.z=Math.PI/2;treadWheels.push(roadWheel);
+        const hubWheel=cyl(pod,.085,.085,.08,metal,beltSide*.335,wy,0,24);hubWheel.rotation.z=Math.PI/2;treadWheels.push(hubWheel);
+        const axle=cyl(pod,.032,.032,.085,dark,beltSide*.36,wy,0,16);axle.rotation.z=Math.PI/2;treadWheels.push(axle);
       }
       for(let i=0;i<20;i++){
         const a=i*Math.PI*2/20, py=Math.sin(a)*.205, pz=Math.cos(a)*.29;
         const cleat=box(pod,.07,.045,.07,dark,beltSide*.305,py,pz,.01);
-        cleat.rotation.x=a;
+        cleat.rotation.x=a;treadBlocks.push({mesh:cleat,side:beltSide,angle:a});
       }
     }
     box(pod,.36,.05,.48,ivory,0,.23,.02);
     box(pod,.22,.13,.27,lime,0,.26,.1);
     for(let n=0;n<4;n++)sphere(pod,.018,brass,(n-1.5)*.075,.29,.22);
-    legs.push({hip,knee,side});
+    legs.push({hip,knee,side,pod,treadBlocks,treadWheels});
   }
   // Small back pack and antenna
   box(group,.48,.48,.28,dark,0,1.63,-.36);box(group,.34,.34,.08,metal,0,1.65,-.53);box(group,.2,.12,.04,lime,0,1.78,-.59);sphere(group,.055,brass,0,1.89,-.5);
@@ -189,7 +189,7 @@ function RobotStudio(){
    if(!active&&!service.active){head.rotation.y=Math.sin(clock.elapsedTime*.55)*.12;head.rotation.x=Math.sin(clock.elapsedTime*.8)*.035;torso.rotation.y=Math.sin(clock.elapsedTime*.4)*.025}else{head.rotation.y=THREE.MathUtils.damp(head.rotation.y,0,4,dt);head.rotation.x=THREE.MathUtils.damp(head.rotation.x,0,4,dt)}
    if(dockState.active){group.position.x=THREE.MathUtils.damp(group.position.x,station.position.x,5,dt);group.position.z=THREE.MathUtils.damp(group.position.z,station.position.z+.12,5,dt);group.rotation.y=THREE.MathUtils.damp(group.rotation.y,0,5,dt);dockState.battery=Math.min(1,dockState.battery+dt*.035);chargeLight.intensity=2.4+Math.sin(clock.elapsedTime*5)*.6;chargerArm.rotation.x=Math.sin(clock.elapsedTime*2)*.035;renderChargeDisplay(dockState.battery,true)}else{chargeLight.intensity=1.2;renderChargeDisplay(dockState.battery,false)}
    chargeUiTick+=dt;if(chargeUiTick>.4){chargeUiTick=0;setBattery(Math.round(dockState.battery*100));if(chargeStatusRef.current)chargeStatusRef.current.classList.toggle('charging',dockState.active)}
-   const walking=active||serviceWalking;const t=walk.current;legs.forEach(({hip,knee,side})=>{hip.rotation.x=walking?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=walking?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt)});
+   const walking=active||serviceWalking;const t=walk.current;legs.forEach(({hip,knee,side,pod,treadBlocks,treadWheels})=>{hip.rotation.x=walking?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,0,8,dt);knee.rotation.x=walking?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,0,8,dt);treadWheels.forEach(wheel=>{wheel.rotation.x=walking?t*.72:THREE.MathUtils.damp(wheel.rotation.x,0,5,dt)});treadBlocks.forEach(({mesh,side:trackSide,angle})=>{const a=angle+(walking?t*.72:0);mesh.position.set(trackSide*.305,Math.sin(a)*.205,Math.cos(a)*.29);mesh.rotation.x=a})});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=walking?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);elbow.rotation.x=walking?-.25:THREE.MathUtils.damp(elbow.rotation.x,0,8,dt)});
    torso.rotation.z=walking?Math.sin(t*2)*.035:THREE.MathUtils.damp(torso.rotation.z,0,8,dt);group.position.y=walking?Math.abs(Math.sin(t*2))*.035:THREE.MathUtils.damp(group.position.y,0,8,dt);
    camera.position.x=THREE.MathUtils.damp(camera.position.x,group.position.x+5,2,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,group.position.z+7,2,dt);camera.lookAt(group.position.x,1.15,group.position.z);renderer.render(scene,camera);
