@@ -67,3 +67,29 @@ html,body,#robot-root{margin:0;min-height:100%;background:#070b12}body{overflow-
 @media(max-width:1100px){.robot-layout{grid-template-columns:minmax(190px,.7fr) minmax(330px,1.3fr);}.robot-controls{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}.robot-controls-head,.robot-controls>p,.robot-reset-full{grid-column:1/-1}.robot-slider{margin-bottom:18px}}
 @media(max-width:700px){.robot-topbar{height:64px;padding:0 15px}.robot-top-label{font-size:9px;letter-spacing:.04em}.robot-top-label i{display:none}.robot-reset{font-size:0;padding:9px}.robot-reset svg{margin:0}.robot-layout{display:flex;flex-direction:column;padding:28px 14px 30px;gap:22px}.robot-intro{padding:0}.robot-intro h1{font-size:clamp(40px,12vw,58px);margin:17px 0 12px}.robot-intro p{max-width:40ch;margin-bottom:0}.robot-workspace,.robot-controls{width:100%}.robot-stage{height:490px}.robot-model{transform:translate(-50%,-50%) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.88)}.robot-controls{display:block;padding:17px}.robot-controls-head,.robot-controls>p,.robot-reset-full{grid-column:auto}.robot-slider{margin-bottom:21px}.robot-action-row>span{font-size:8px}.robot-footer{padding:18px 15px;flex-wrap:wrap;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.robot-walking *{animation:none!important}}
+
+/* Robot driving simulator */
+.robot-drive-page{max-width:1500px;margin:0 auto;padding:38px clamp(16px,4vw,56px) 42px}
+.robot-drive-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.robot-drive-heading h1{font:600 clamp(42px,6vw,76px)/1 "Sora",sans-serif;letter-spacing:-.075em;margin:18px 0 12px}
+.robot-drive-heading h1 em{font-family:Georgia,serif;font-weight:400;color:var(--acid)}
+.robot-drive-heading p{max-width:560px;color:#929eaa;font-size:13px;line-height:1.75;margin:0}
+.robot-speed{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;min-width:180px;color:#8e9ba5;font:10px "IBM Plex Mono",monospace;letter-spacing:.1em}
+.robot-speed b{color:var(--acid);font-weight:500}.robot-speed input{grid-column:1/-1;width:100%;accent-color:var(--acid)}
+.robot-game-area{position:relative;border:1px solid #b5ff6d26;border-radius:18px;overflow:hidden;background:#080e14;min-height:560px;box-shadow:0 25px 90px #0005}
+.robot-three-view{position:relative;width:100%;height:min(72vh,760px);min-height:560px}
+.robot-three-view canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.robot-three-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8a999f;font:10px "IBM Plex Mono",monospace;letter-spacing:.12em;pointer-events:none}
+.robot-three-status{position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:9px;background:#0b141bc9;border:1px solid #ffffff12;border-radius:7px;padding:9px 12px;color:#a5b0b8;font:9px "IBM Plex Mono",monospace;letter-spacing:.08em;pointer-events:none}
+.robot-three-status span{width:6px;height:6px;border-radius:50%;background:#76838d}.robot-three-status span.active{background:var(--acid);box-shadow:0 0 12px #b5ff6d}
+.robot-drive-overlay{position:absolute;left:22px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:3}
+.robot-joystick-label{display:flex;align-items:center;gap:7px;color:#d1d9de;font:10px "IBM Plex Mono",monospace;letter-spacing:.06em;text-shadow:0 2px 10px #000}.robot-joystick-label svg{color:var(--acid)}.robot-joystick-label small{color:#74818a;font-size:8px;margin-left:4px}
+.robot-joystick{position:relative;width:156px;height:156px;border-radius:50%;border:1px solid #b5ff6d4d;background:radial-gradient(circle,#17252d 0,#0d171fdf 68%,#091018dd 100%);box-shadow:0 10px 35px #0008,inset 0 0 25px #b5ff6d0a;touch-action:none;user-select:none;cursor:grab;display:grid;place-items:center}
+.robot-joystick:active{cursor:grabbing}.robot-joy-ring{position:absolute;width:68%;height:68%;border:1px dashed #a7c0b42b;border-radius:50%}
+.robot-joy-knob{position:absolute;width:60px;height:60px;border-radius:50%;background:linear-gradient(145deg,#d2ff9f,#83c947 65%,#4e842b);border:2px solid #e3ffc5;box-shadow:0 4px 18px #0008,0 0 20px #b5ff6d26;transition:box-shadow .12s;pointer-events:none}
+.robot-joystick:active .robot-joy-knob{box-shadow:0 4px 20px #000a,0 0 25px #b5ff6d55}
+.robot-joystick>span{position:absolute;color:#7d8b92;font-size:10px;pointer-events:none}.joy-up{top:14px}.joy-down{bottom:14px}.joy-left{left:14px}.joy-right{right:14px}
+.robot-drive-hint{font:8px "IBM Plex Mono",monospace;letter-spacing:.15em;color:#7d8a92}
+.robot-drive-help{display:flex;justify-content:flex-end;gap:clamp(16px,4vw,48px);padding:17px 22px;border-top:1px solid #ffffff10;background:#0a1118}
+.robot-drive-help span{display:flex;gap:9px;align-items:center;color:#84919b;font:9px "IBM Plex Mono",monospace}.robot-drive-help b{color:#c9d3d9;font-weight:500}.robot-drive-help i{font-style:normal;color:#687680}
+@media(max-width:700px){.robot-drive-page{padding:26px 12px 28px}.robot-drive-heading{align-items:flex-start;flex-direction:column;gap:18px}.robot-drive-heading h1{font-size:50px}.robot-speed{width:100%;max-width:260px}.robot-game-area{min-height:590px;border-radius:14px}.robot-three-view{height:590px;min-height:590px}.robot-drive-overlay{left:14px;bottom:16px}.robot-joystick{width:142px;height:142px}.robot-joy-knob{width:56px;height:56px}.robot-drive-help{justify-content:center;gap:12px;padding:13px 8px;flex-wrap:wrap}.robot-drive-help span{font-size:8px;gap:5px}.robot-drive-help i{display:none}.robot-three-status{left:10px;top:10px;font-size:8px;padding:8px 9px}}
