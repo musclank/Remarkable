@@ -197,7 +197,7 @@ function RobotStudio(){
   box(turret,.22,.09,.18,lime,0,.54,-.28,.03);
   for(let bolt=0;bolt<4;bolt++)sphere(turret,.025,brass,(bolt%2?1:-1)*.31,.42,-.25+Math.floor(bolt/2)*.36);
   tankForm.scale.setScalar(.001);
-  const tankFormRef={group:tankForm,robotParts,turret};
+  tankFormRef.current={group:tankForm,robotParts,turret};
   // Scale and initial placement
   group.scale.setScalar(1.05);group.position.set(0,0,0);
   const resize=()=>{if(!host.clientWidth||!host.clientHeight)return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};
@@ -217,7 +217,8 @@ function RobotStudio(){
  const startJoy=e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)};
  const moveJoy=e=>{const rect=e.currentTarget.getBoundingClientRect();const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),max=rect.width*.34,len=Math.hypot(dx,dy),k=Math.min(1,max/(len||1));const x=dx*k/max,y=dy*k/max;drive.current={x,y};setJoystick({x:x*34,y:y*34});setMoving(Math.hypot(x,y)>.06)};
  const stopJoy=()=>{drive.current={x:0,y:0};setJoystick({x:0,y:0});setMoving(false)};
- const toggleTransform=()=>{const next=!transformed;transformRef.current=next;setTransformed(next);if(next){holoOpenRef.current=false;setHoloOpen(false)}};\n const toggleHolo=()=>{if(transformed)return;const next=!holoOpen;holoOpenRef.current=next;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
+ const toggleTransform=()=>{const next=!transformed;transformRef.current=next;setTransformed(next);if(next){holoOpenRef.current=false;setHoloOpen(false)}};
+ const toggleHolo=()=>{if(transformed)return;const next=!holoOpen;holoOpenRef.current=next;setHoloOpen(next);if(holoRef.current){holoRef.current.visible=next;if(next)holoRef.current.scale.setScalar(.001)}};
  return <div className="robot-app">
  <header className="robot-topbar"><a className="robot-back" href="/"><ArrowLeft size={16}/> REMARKABLE</a><span className="robot-top-label"><Move3D size={15}/> ROBOT STUDIO <i>3D CONTROL</i></span><button className="robot-reset" onClick={reset}><RotateCcw size={15}/> Reset</button></header>
  <main className="robot-drive-page"><section className="robot-drive-heading"><div><div className="robot-eyebrow"><span/> REAL-TIME ROBOT SIMULATOR</div><h1>Take <em>control.</em></h1><p>A fully 3D mechanical robot. Drive it around the space using the on-screen joystick, or use WASD / arrow keys.</p></div><label className="robot-speed">SPEED <b>{speed.toFixed(1)}x</b><input type="range" min=".4" max="2.5" step=".1" value={speed} onChange={e=>setSpeed(Number(e.target.value))}/></label></section>
