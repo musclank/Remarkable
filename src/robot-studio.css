@@ -104,3 +104,11 @@ html,body,#robot-root{margin:0;min-height:100%;background:#070b12}body{overflow-
 .robot-transform-button{display:flex;align-items:center;justify-content:center;gap:8px;width:210px;max-width:calc(100vw - 32px);padding:12px 14px;border:1px solid #b5ff6d55;border-radius:9px;background:linear-gradient(135deg,#202b18ed,#0b141de8);color:#d9ffb8;font:10px "IBM Plex Mono",monospace;letter-spacing:.025em;cursor:pointer;box-shadow:0 5px 24px #0007,inset 0 0 16px #b5ff6d0c;backdrop-filter:blur(12px);transition:background .18s,border-color .18s,box-shadow .18s}
 .robot-transform-button svg{color:#b5ff6d;flex:none}.robot-transform-button:hover,.robot-transform-button.active{border-color:#b5ff6db0;background:#273b20ed;box-shadow:0 0 24px #b5ff6d1e}.robot-transform-button.active{color:var(--acid)}
 @media(max-width:700px){.robot-transform-button{width:194px;padding:11px 10px;font-size:9px}}
+
+/* Integrated robot charging station status */
+.robot-charge-status{width:210px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 13px;border:1px solid #58d9f044;border-radius:9px;background:linear-gradient(135deg,#0a1b24ed,#0b141de8);color:#b9eaf4;font:10px "IBM Plex Mono",monospace;letter-spacing:.035em;box-shadow:0 5px 24px #0007,inset 0 0 18px #43dfff0a;backdrop-filter:blur(12px)}
+.robot-charge-status b{font-size:10px;font-weight:600;color:#a9dce8}.robot-charge-status small{font-size:9px;color:#67aabf;letter-spacing:.1em}
+.robot-charge-status .charge-status-light{width:8px;height:8px;border-radius:50%;background:#42616b;box-shadow:0 0 0 4px #42616b20}
+.robot-charge-status.charging{border-color:#58e7ff80;box-shadow:0 0 24px #43dfff20,inset 0 0 22px #43dfff10}
+.robot-charge-status.charging b{color:#72f2ff}.robot-charge-status.charging .charge-status-light{background:#58e7ff;box-shadow:0 0 12px #58e7ff,0 0 0 4px #58e7ff22}
+@media(max-width:700px){.robot-charge-status{width:194px;padding:11px 10px}}
