@@ -164,17 +164,23 @@ function RobotStudio(){
     box(jaw,.055,.1,.2,stationGlow,side*-.12,.16,.02,.02);
     dockingJaws.push({jaw,movingJaw,side});
   }
-  const cableStart=new THREE.Vector3(station.position.x,1.72,station.position.z-.91);
-  const cableEnd=new THREE.Vector3(station.position.x,1.68,station.position.z+.12-.67);
-  const cableCurve=new THREE.CatmullRomCurve3([
-    cableStart,
-    new THREE.Vector3(station.position.x-.18,1.72,station.position.z-.65),
-    new THREE.Vector3(station.position.x+.12,1.54,station.position.z-.45),
-    new THREE.Vector3(station.position.x+.02,1.66,station.position.z-.38),
-    cableEnd
-  ]);
+  const cableCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(),new THREE.Vector3(0,-.2,0)]);
   const powerCable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,.065,12,false),black);scene.add(powerCable);
   const cableGlow=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,48,.018,8,false),stationGlow);scene.add(cableGlow);
+  powerCable.visible=false;cableGlow.visible=false;
+  let cableRefresh=0;
+  const updatePowerCable=(dt)=>{
+   cableRefresh+=dt;
+   powerCable.visible=dockState.active;cableGlow.visible=dockState.active;
+   if(!dockState.active||cableRefresh<.08)return;
+   cableRefresh=0;
+   const start=new THREE.Vector3(station.position.x,1.72,station.position.z-.91);
+   const end=robotChargePort.getWorldPosition(new THREE.Vector3());
+   const mid=new THREE.Vector3().lerpVectors(start,end,.5);
+   const curve=new THREE.CatmullRomCurve3([start,new THREE.Vector3(start.x-.18,start.y,start.z+.24),new THREE.Vector3(mid.x,Math.min(start.y,end.y)-.18,mid.z),new THREE.Vector3(end.x+.08,end.y+.12,end.z-.2),end]);
+   powerCable.geometry.dispose();powerCable.geometry=new THREE.TubeGeometry(curve,48,.065,12,false);
+   cableGlow.geometry.dispose();cableGlow.geometry=new THREE.TubeGeometry(curve,48,.018,8,false);
+  };
   for(let i=0;i<5;i++)box(station,.18,.035,.1,stationGlow,-.4+i*.2,.43,.78,.015);
   const dockState=chargeStateRef.current;
   const renderChargeDisplay=(pct,active)=>{chargeCtx.fillStyle='#041722';chargeCtx.fillRect(0,0,512,256);chargeCtx.strokeStyle='#286274';chargeCtx.strokeRect(8,8,496,240);chargeCtx.fillStyle='#64eaff';chargeCtx.font='bold 32px monospace';chargeCtx.fillText(active?'CHARGING':'POWER DOCK',28,56);chargeCtx.fillStyle='#d7f7ff';chargeCtx.font='bold 52px monospace';chargeCtx.fillText(Math.round(pct*100)+'%',28,132);chargeCtx.strokeStyle='#1d5362';chargeCtx.lineWidth=22;chargeCtx.strokeRect(28,166,450,32);chargeCtx.strokeStyle=active?'#64eaff':'#70ff9c';chargeCtx.lineWidth=18;chargeCtx.strokeRect(39,177,428*Math.max(.02,pct),10);chargeCtx.fillStyle='#83aab8';chargeCtx.font='18px monospace';chargeCtx.fillText(active?'DOCKED / POWER LINK':'DRIVE INTO DOCK TO CHARGE',28,226);chargeTexture.needsUpdate=true};
@@ -214,6 +220,7 @@ function RobotStudio(){
    group.position.x=THREE.MathUtils.clamp(group.position.x,-5.8,5.8);group.position.z=THREE.MathUtils.clamp(group.position.z,-5.8,5.8);
    if(!active&&!service.active){head.rotation.y=Math.sin(clock.elapsedTime*.55)*.12;head.rotation.x=Math.sin(clock.elapsedTime*.8)*.035;torso.rotation.y=Math.sin(clock.elapsedTime*.4)*.025}else{head.rotation.y=THREE.MathUtils.damp(head.rotation.y,0,4,dt);head.rotation.x=THREE.MathUtils.damp(head.rotation.x,0,4,dt)}
    if(dockState.active){group.position.x=THREE.MathUtils.damp(group.position.x,station.position.x,5,dt);group.position.z=THREE.MathUtils.damp(group.position.z,station.position.z+.12,5,dt);group.position.y=THREE.MathUtils.damp(group.position.y,.36,5,dt);group.rotation.y=THREE.MathUtils.damp(group.rotation.y,0,5,dt);dockState.battery=Math.min(1,dockState.battery+dt*.035);chargeLight.intensity=2.4+Math.sin(clock.elapsedTime*5)*.6;chargerArm.rotation.x=Math.sin(clock.elapsedTime*2)*.035;portRing.material.emissiveIntensity=1.8+Math.sin(clock.elapsedTime*6)*.9;cableGlow.material.emissiveIntensity=1.6+Math.sin(clock.elapsedTime*4)*.65;dockingJaws.forEach(({movingJaw,side})=>{movingJaw.position.x=THREE.MathUtils.damp(movingJaw.position.x,side*-.12,7,dt)});renderChargeDisplay(dockState.battery,true)}else{group.position.y=THREE.MathUtils.damp(group.position.y,0,8,dt);chargeLight.intensity=1.2;portRing.material.emissiveIntensity=.35;cableGlow.material.emissiveIntensity=.25;dockingJaws.forEach(({movingJaw,side})=>{movingJaw.position.x=THREE.MathUtils.damp(movingJaw.position.x,side*.18,5,dt)});renderChargeDisplay(dockState.battery,false)}
+   updatePowerCable(dt);
    chargeUiTick+=dt;if(chargeUiTick>.4){chargeUiTick=0;setBattery(Math.round(dockState.battery*100));if(chargeStatusRef.current)chargeStatusRef.current.classList.toggle('charging',dockState.active)}
    const walking=active||serviceWalking;const t=walk.current;legs.forEach(({hip,knee,side,pod,treadBlocks,treadWheels})=>{hip.rotation.x=walking?Math.sin(t+ (side<0?Math.PI:0))*.55:THREE.MathUtils.damp(hip.rotation.x,dockState.active?-.18:0,8,dt);knee.rotation.x=walking?Math.max(0,Math.sin(t+(side<0?Math.PI:0)))*.75:THREE.MathUtils.damp(knee.rotation.x,dockState.active?.28:0,8,dt);treadWheels.forEach(wheel=>{wheel.rotation.x=walking?t*.72:THREE.MathUtils.damp(wheel.rotation.x,0,5,dt)});treadBlocks.forEach(({mesh,side:trackSide,angle})=>{const a=angle+(walking?t*.72:0);mesh.position.set(trackSide*.305,Math.sin(a)*.205,Math.cos(a)*.29);mesh.rotation.x=a})});
    arms.forEach(({pivot,elbow,side})=>{pivot.rotation.x=walking?Math.sin(t+(side>0?Math.PI:0))*.38:THREE.MathUtils.damp(pivot.rotation.x,0,8,dt);pivot.rotation.z=THREE.MathUtils.damp(pivot.rotation.z,service.active&&!serviceWalking?side*-.12:0,5,dt);elbow.rotation.x=walking?-.25:THREE.MathUtils.damp(elbow.rotation.x,service.active?-.38:0,5,dt)});
