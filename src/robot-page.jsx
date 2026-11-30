@@ -24,6 +24,55 @@ function RobotStudio(){
   const mat=(m)=>m;const box=(parent,w,h,d,m,x,y,z,bevel=.05)=>{const geo=new THREE.BoxGeometry(w,h,d);const mesh=new THREE.Mesh(geo,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
   const sphere=(parent,r,m,x,y,z,scale)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);mesh.position.set(x,y,z);if(scale)mesh.scale.set(...scale);mesh.castShadow=true;parent.add(mesh);return mesh};
   const cyl=(parent,r1,r2,h,m,x,y,z,seg=20)=>{const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh};
+  // Industrial hangar shell: modular wall panels, structural ribs and overhead light rails.
+  const wallPanel=new THREE.MeshStandardMaterial({color:'#202d36',metalness:.72,roughness:.42});
+  const wallInset=new THREE.MeshStandardMaterial({color:'#111a21',metalness:.6,roughness:.48});
+  const wallRib=new THREE.MeshStandardMaterial({color:'#52616a',metalness:.84,roughness:.3});
+  const hangarGlow=new THREE.MeshStandardMaterial({color:'#6be7ff',emissive:'#1b9fc4',emissiveIntensity:1.55,metalness:.3,roughness:.22});
+  const safetyYellow=new THREE.MeshStandardMaterial({color:'#d7a632',metalness:.42,roughness:.45});
+  const safetyBlack=new THREE.MeshStandardMaterial({color:'#171b1e',metalness:.5,roughness:.4});
+  // Keep walls low enough that the orbit/follow camera can still see over them.
+  box(scene,16,.16,.22,wallRib,0,3.18,-7.25,.04);
+  box(scene,16,.16,.22,wallRib,0,.08,-7.25,.04);
+  for(let i=0;i<8;i++){
+    const x=-6.9+i*1.97;
+    box(scene,1.82,2.92,.16,wallPanel,x,1.58,-7.34,.055);
+    box(scene,1.58,2.36,.045,wallInset,x,1.58,-7.245,.025);
+    box(scene,1.38,.035,.035,hangarGlow,x,2.72,-7.21,.015);
+    box(scene,.075,2.62,.12,wallRib,x-.91,1.58,-7.22,.025);
+  }
+  // Side wall framing and recessed service panels.
+  for(const side of [-1,1]){
+    box(scene,.2,.16,14.5,wallRib,side*7.25,3.18,0,.04);
+    box(scene,.2,.16,14.5,wallRib,side*7.25,.08,0,.04);
+    for(let i=0;i<7;i++){
+      const z=-6.1+i*2.03;
+      box(scene,.16,2.92,1.86,wallPanel,side*7.34,1.58,z,.05);
+      box(scene,.045,2.36,1.58,wallInset,side*7.235,1.58,z,.025);
+      box(scene,.035,.035,1.38,hangarGlow,side*7.2,2.72,z,.015);
+      box(scene,.12,2.62,.075,wallRib,side*7.21,1.58,z-.93,.025);
+    }
+  }
+  // Ceiling trusses and soft luminous fixtures add depth without blocking the camera.
+  for(let i=0;i<5;i++){
+    const z=-5.8+i*2.9;
+    box(scene,14.2,.12,.18,wallRib,0,4.05,z,.035);
+    box(scene,12.8,.045,.12,hangarGlow,0,3.96,z,.02);
+  }
+  // Painted safety lanes and dock/service bay outlines on the concrete floor.
+  const floorLine=new THREE.MeshStandardMaterial({color:'#d6a83c',metalness:.18,roughness:.72});
+  box(scene,3.05,.012,.055,floorLine,-3.15,.012,-3.35,.005);
+  box(scene,3.05,.012,.055,floorLine,-3.15,.012,-.35,.005);
+  box(scene,.055,.012,3.05,floorLine,-4.65,.012,-1.85,.005);
+  box(scene,.055,.012,3.05,floorLine,-1.65,.012,-1.85,.005);
+  box(scene,3.05,.012,.055,floorLine,3.35,.012,-3.45,.005);
+  box(scene,3.05,.012,.055,floorLine,3.35,.012,-.35,.005);
+  box(scene,.055,.012,3.1,floorLine,1.82,.012,-1.9,.005);
+  box(scene,.055,.012,3.1,floorLine,4.88,.012,-1.9,.005);
+  for(let i=0;i<9;i++){
+    box(scene,.12,.014,.32,safetyYellow,-4.52+i*.34,.014,-3.35,.01);
+    box(scene,.12,.014,.32,safetyBlack,-4.35+i*.34,.014,-3.35,.01);
+  }
   // Lower body and torso
   const pelvis=box(group,.7,.36,.42,dark,0,1.05,0);box(group,.48,.13,.44,metal,0,1.25,0);
   const torso=new THREE.Group();torso.position.y=1.28;group.add(torso);
