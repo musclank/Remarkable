@@ -254,7 +254,7 @@ function RobotStudio(){
   const observer=new ResizeObserver(resize);observer.observe(host);
   const clock=new THREE.Clock();let frame=0,chargeUiTick=0;
   const animate=()=>{frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const d=drive.current;const active=!maintenanceRef.current.active&&!dockState.active&&(Math.hypot(d.x,d.y)>.06||keys.current.w||keys.current.a||keys.current.s||keys.current.d||keys.current.right||keys.current.left||keys.current.up||keys.current.down);const x=d.x+(keys.current.d?1:0)-(keys.current.a?1:0)+(keys.current.right?1:0)-(keys.current.left?1:0);const z=-d.y+(keys.current.w?1:0)-(keys.current.s?1:0)+(keys.current.up?1:0)-(keys.current.down?1:0);const len=Math.hypot(x,z);const nx=len?x/Math.max(1,len):0,nz=len?z/Math.max(1,len):0;
-   if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;group.rotation.y=Math.atan2(nx,nz);walk.current+=dt*8*speedRef.current;}
+   if(active){group.position.x+=nx*dt*2.1*speedRef.current;group.position.z+=nz*dt*2.1*speedRef.current;const targetYaw=Math.atan2(nx,nz);const yawDelta=Math.atan2(Math.sin(targetYaw-group.rotation.y),Math.cos(targetYaw-group.rotation.y));group.rotation.y+=yawDelta*(1-Math.exp(-6*dt));walk.current+=dt*8*speedRef.current;}
    const dockDistance=Math.hypot(group.position.x-station.position.x,group.position.z-(station.position.z+.12));
    const wantsMove=Math.hypot(d.x,d.y)>.1||keys.current.w||keys.current.a||keys.current.s||keys.current.d||keys.current.up||keys.current.down||keys.current.left||keys.current.right;
    if(dockState.active&&wantsMove){dockState.active=false;setCharging(false)}
